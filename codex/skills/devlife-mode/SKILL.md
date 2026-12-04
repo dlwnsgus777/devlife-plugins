@@ -35,7 +35,11 @@ Pick the path for a development request, then hand off. This skill does no work 
 | What to build is still vague; ideas need sorting | `devlife-brainstorming` | `plan-creator` |
 | A large feature that splits into several sub-tasks | `spec-creator` | `plan-creator` per sub-task |
 | A plan for one task | `plan-creator` | `tdd-subagent` |
-| An approved plan | `tdd-subagent` | summary, then end |
+| An approved plan | `tdd-subagent` | `verify` |
+| Implementation is done; check it works before reporting or a PR | `verify` | `pr` |
+| Writing the repo's own verify instructions (`.claude/skills/verify/`) | `create-verify` | `verify` |
+| Opening a pull request | `pr` | — |
+
 | Recording or reversing a decision | `decision-write` | — |
 | Writing that other people read (Slack, email, PR description, Jira, Confluence) | `writing-check` | `korean-ste` (called by it) |
 | A text the user finds hard to read ("이 답 안 읽혀", "정리해서 보여줘") | `korean-ste` (Reading mode) | — |

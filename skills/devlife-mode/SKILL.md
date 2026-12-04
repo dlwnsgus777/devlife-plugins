@@ -37,9 +37,12 @@ Pick the path for a development request, then hand off. This skill does no work 
 | A large feature that splits into several sub-tasks | `spec-creator` | `plan-creator` per sub-task |
 | A PDF of requirements | `pdf-to-spec` | `plan-creator` |
 | A plan for one task | `plan-creator` | `develop-flow` or `tdd-*` |
-| An approved plan folder (`docs/spec/{ticket}-{slug}/`) and the work goes up to a PR | `develop-flow` (optional) | ends after the PR. Fallback: `tdd-subagent` |
-| An approved plan; TDD only | `tdd-subagent`, or `tdd-agent-team` when the user asks for a team or parallel work | summary, then end |
+| An approved plan folder (`docs/spec/{ticket}-{slug}/`) and the work goes up to a PR | `develop-flow` (optional) | ends after the PR. Fallback: `tdd-subagent` → `verify` → `pr` |
+| An approved plan; TDD only | `tdd-subagent`, or `tdd-agent-team` when the user asks for a team or parallel work | `verify` |
 | Writing or fixing tests only | `test-writing` | — |
+| Implementation is done; check it works before reporting or a PR | `verify` | `pr` |
+| Writing the repo's own verify instructions (`.claude/skills/verify/`) | `create-verify` | `verify` |
+| Opening a pull request | `pr` | — |
 | Recording or reversing a decision | `decision-write` | — |
 | Writing that other people read (Slack, email, PR description, Jira, Confluence) | `writing-check` | `korean-ste` (called by it) |
 | A text the user finds hard to read ("이 답 안 읽혀", "정리해서 보여줘") | `korean-ste` (Reading mode) | — |

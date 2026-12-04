@@ -37,9 +37,12 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
    | 여러 하위 작업으로 나뉘는 큰 기능 | `spec-creator` |
    | 요구사항 PDF | `pdf-to-spec` |
    | 작업 하나의 계획 | `plan-creator` |
-   | 승인된 계획 폴더가 있고 PR까지 갈 일 | `develop-flow`(설치돼 있으면), 없으면 `tdd-subagent` |
+   | 승인된 계획 폴더가 있고 PR까지 갈 일 | `develop-flow`(설치돼 있으면), 없으면 `tdd-subagent` → `verify` → `pr` |
    | 승인된 계획, TDD만 | `tdd-subagent` / `tdd-agent-team`(팀·병렬을 말할 때) |
    | 테스트만 쓰거나 고침 | `test-writing` |
+   | 구현이 끝나 동작을 확인 | `verify` |
+   | 저장소 검증 방법 만들기 | `create-verify` |
+   | PR 올리기 | `pr` |
    | 결정을 남기거나 바꿈 | `decision-write` |
    | 다른 사람이 읽는 글 | `writing-check` |
    | 읽기 어려운 글 | `korean-ste` 읽기 방식 |
