@@ -12,7 +12,7 @@
 |-------|---------------|
 | [`devlife-planning`](#devlife-planning) | 기획 문서화 — 브레인스토밍부터 Spec, 계획 문서까지 |
 | [`devlife-tdd`](#devlife-tdd) | TDD 실행 — Red/Green/Refactor 자동화 (서브에이전트 순차 / agent teams 병렬), 테스트 작성 규칙 |
-| [`devlife-tools`](#devlife-tools) | 유틸리티 — 멀티 에이전트 환경, 마크다운 변환, 터미널 제어, 기술 문서 표현 통일, 글 점검 |
+| [`devlife-tools`](#devlife-tools) | 유틸리티 — 진입 스킬(규칙표로 스킬 고르기), 검증·PR, 멀티 에이전트 환경, 마크다운 변환, 터미널 제어, 기술 문서 표현 통일, 글 점검 |
 
 ---
 
@@ -74,18 +74,36 @@ TDD 실행 워크플로우. Red/Green/Refactor 사이클을 서브에이전트 �
 
 ### devlife-tools
 
-유틸리티 스킬 모음. 멀티 에이전트 환경 구성, 마크다운 변환, 터미널 앱 제어, 기술 문서 표현 통일, 발행 전 글 점검을 담당합니다.
+유틸리티 스킬 모음. 진입 스킬, 검증·PR, 멀티 에이전트 환경 구성, 마크다운 변환, 터미널 앱 제어, 기술 문서 표현 통일, 발행 전 글 점검을 담당합니다.
 
 #### Skills
 
 | Skill | Version | Description |
 |-------|---------|-------------|
+| `devlife-mode` | `1.0.0` | 진입 스킬 — 개발 요청을 규칙표로 맞는 스킬에 보냄, 내 규칙표(`~/.claude/devlife/routing.local.md`) 우선, 신호 기록으로 playbook·규칙표 줄 제안 |
+| `verify` | `1.0.0` | 끝난 작업 검증 — GATE(빌드·테스트), 구현하지 않은 서브에이전트의 독립 검증, 로컬 체크리스트 리뷰, 조건별 통과·실패·미검증 보고 |
+| `create-verify` | `1.0.0` | 저장소의 `.claude/skills/verify/`(실행·준비 확인·조작·근거·정리, 체크리스트)를 만들고 한 번 돌려 봄 |
+| `pr` | `1.0.0` | `git remote`로 GitHub(`gh`)·Bitbucket을 골라 PR 생성 — 저장소 템플릿, writing-check 점검, 확인 후 push·생성 |
 | `devlife-team-starter` | `1.0.0` | cmux에 Codex 에이전트 pane 생성 — Claude + Codex 병렬 작업 환경 구성 |
 | `devlife-codex` | `1.0.0` | Codex cmux pane에 태스크 전송 + 결과 파일 수집 (`devlifeteam/` 폴더) |
 | `cmux` | `1.0.0` | Ghostty 기반 터미널 제어 — pane/workspace 관리, 브라우저 자동화, 알림, SSH, 마크다운 뷰어 |
 | `md-to-html` | `1.1.0` | Markdown → 독립형 HTML 변환 (외부 CSS/JS 없음) — 서브에이전트 위임 실행 |
 | `korean-ste` | `2.0.0` | 기술 문서용 통제 한국어(ASD-STE100 응용) — 읽기 방식은 읽기 어려운 글을 정해진 포맷(설명·작업 제안·조사 결과)에 다시 담고, 보낼 글 방식은 형태를 유지한 채 용어·말투·문장을 고침. 린터·포맷 검사 포함 |
 | `writing-check` | `1.0.0` | 다른 사람이 읽는 글을 발행 전에 글 수준·문장 수준으로 점검하고 `korean-ste`로 표현을 통일한 뒤 바로 고침 — 최종본만 보여 줌 |
+
+#### Agents
+
+`verify`가 스폰하는 에이전트입니다. 직접 호출하지 않습니다.
+
+| Agent | Description |
+|-------|-------------|
+| `checklist-reviewer` | 체크리스트 파일 하나로 diff의 위반을 찾아 결과 파일만 씀 — 코드는 고치지 않음 |
+
+#### Hooks
+
+| Hook | Event | Description |
+|------|-------|-------------|
+| `session-start` | `SessionStart` | 세션을 열 때·이어서 열 때·compact 뒤에 "개발 일은 devlife-mode를 먼저 읽는다"는 안내 한 줄을 넣음 |
 
 ---
 
