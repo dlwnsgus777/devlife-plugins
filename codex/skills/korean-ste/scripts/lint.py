@@ -165,6 +165,9 @@ def speech_level(sentence):
     last = words[-1]
     if last.endswith(("니다", "니까", "십시오", "시오")):
         return "합쇼체"
+    # "~해 주세요", "~참고하세요" are polite requests that 합쇼체 documents use too: count them as neither level.
+    if last.endswith("세요"):
+        return None
     if last.endswith("요"):
         return "해요체"
     if last.endswith("다") and re.search(r"[.?!]$", sentence):
