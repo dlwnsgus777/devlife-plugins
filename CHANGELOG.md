@@ -10,7 +10,11 @@
 
 | Skill | Version | Change |
 |-------|---------|--------|
-| `korean-ste` | `2.0.0` | 읽기 방식·보낼 글 방식으로 나눔. 직접 부르면 글을 포맷(설명·작업 제안·조사 결과)에 다시 담고 `scripts/check.py`로 검사(글로벌 `ste-rewrite`를 옮김, 조사 결과 포맷 추가). 결과는 고친 글만 보여 주고, 용어 지도는 묻지 않고 적용, 용어집 제안과 `korean-humanizer` 언급 제거. 읽기 방식 출력의 칸 제목은 굵은 글씨로 |
+| `devlife-mode` | `1.0.0` | 신규 — 진입 스킬. 규칙표로 개발 요청을 스킬에 보냄(내 규칙표 우선, develop-flow는 설치 시에만), `signals.md` 신호 기록과 문턱 넘을 때 playbook·규칙표 줄 제안, "devlife 회고". 규칙표에 verify·create-verify·pr 줄. SessionStart 훅 `session-start` 추가, Codex는 AGENTS.md에 안내 |
+| `verify` | `1.0.0` | 신규 — GATE, 독립 검증 서브에이전트, 체크리스트 리뷰(`~/.claude/devlife/checklists/`, 저장소 `.claude/skills/verify/checklists/`), 조건별 통과·실패·미검증 보고. 에이전트 `checklist-reviewer` 추가 |
+| `create-verify` | `1.0.0` | 신규 — 저장소 `.claude/skills/verify/` 작성(Gate·Launch·Ready·Drive·Evidence·Cleanup·Gotchas, `checklists/repo.md`), 한 번 돌려 보고 넘김 |
+| `pr` | `1.0.0` | 신규 — `git remote`로 PR 도구 선택, 저장소 템플릿 채우기, writing-check 점검, 확인 후 push·생성 |
+| `korean-ste` | `2.0.0` | 읽기 방식·보낼 글 방식으로 나눔. 직접 부르면 글을 포맷(설명·작업 제안·조사 결과)에 다시 담고 `scripts/check.py`로 검사(글로벌 `ste-rewrite`를 옮김, 조사 결과 포맷 추가). 결과는 고친 글만 보여 주고, 용어 지도는 묻지 않고 적용, 용어집 제안과 `korean-humanizer` 언급 제거. 읽기 방식 출력의 칸 제목은 굵은 글씨로. 린터가 "~해 주세요"·"~하세요"를 해요체로 세지 않음 |
 | `writing-check` | `1.0.0` | 신규 — 글로벌 스킬을 플러그인으로 옮김. 본문 영어화, 사례의 회사 정보를 가짜 값으로 교체, 리뷰 댓글 말투를 본문에 직접 적음. korean-ste를 보낼 글 방식으로 부르고 최종본만 보여 줌 |
 
 ---

@@ -1,6 +1,18 @@
 {
-  "description": "Skips the permission prompt for the md files the TDD skills (tdd-subagent, tdd-agent-team) use to communicate, under _workspace/tdd-subagent/ and _workspace/tdd-agent-team/. Asks for approval before an existing entry in docs/spec/*/decisions.md is edited or deleted.",
+  "description": "Points every session at the devlife-mode router (SessionStart). Skips the permission prompt for the md files the TDD skills (tdd-subagent, tdd-agent-team) use to communicate, under _workspace/tdd-subagent/ and _workspace/tdd-agent-team/. Asks for approval before an existing entry in docs/spec/*/decisions.md is edited or deleted.",
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Read|Write|Edit",

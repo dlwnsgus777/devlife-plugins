@@ -69,6 +69,10 @@
 - Skip for simple questions, code explanations, or read-only requests.
 - Skip if the user explicitly says "바로 해줘" or "계획 없이".
 
+## 9. Skill Routing
+
+- For development work (plans, TDD, decisions, writing for others), read the `devlife-mode` skill first and follow its routing table. Questions and lookups need no skill.
+
 ## Checkpoints (every 30 min or after key feature)
 
 - Completed / current / next test
