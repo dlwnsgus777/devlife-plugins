@@ -37,8 +37,8 @@ Pick the path for a development request, then hand off. This skill does no work 
 | A large feature that splits into several sub-tasks | `spec-creator` | `plan-creator` per sub-task |
 | A PDF of requirements | `pdf-to-spec` | `plan-creator` |
 | A plan for one task | `plan-creator` | `develop-flow` or `tdd-*` |
-| An approved plan folder (`docs/spec/{ticket}-{slug}/`) and the work goes up to a PR | `develop-flow` (optional) | ends after the PR. Fallback: `tdd-subagent` → `verify` → `pr` |
-| An approved plan; TDD only | `tdd-subagent`, or `tdd-agent-team` when the user asks for a team or parallel work | `verify` |
+| An approved plan folder (`docs/spec/{ticket}-{slug}/`) and the work goes up to a PR | `develop-flow` (optional) | ends after the PR. Fallback: the TDD skill chosen as in "Choosing the TDD skill" → `verify` → `pr` |
+| An approved plan; TDD only | `tdd-subagent` or `tdd-agent-team`, chosen as in "Choosing the TDD skill" | `verify` |
 | Writing or fixing tests only | `test-writing` | — |
 | Implementation is done; check it works before reporting or a PR | `verify` | `pr` |
 | Writing the repo's own verify instructions (`.claude/skills/verify/`) | `create-verify` | `verify` |
@@ -50,6 +50,13 @@ Pick the path for a development request, then hand off. This skill does no work 
 | Controlling cmux panes, browser, notifications | `cmux` | — |
 | Turning a Markdown file into an HTML page | `md-to-html` | — |
 | Anything else | no skill | handle directly; record `unrouted` when it took two or more steps |
+
+### Choosing the TDD skill
+
+When the user already named the way (e.g. "TDD 팀으로", "서브에이전트로"), use it without asking. Otherwise ask with `AskUserQuestion` before handing off, and put "(추천)" on one option:
+
+- `tdd-subagent` — recommend when the plan's tasks depend on each other in order.
+- `tdd-agent-team` — recommend when the plan has several tasks that do not depend on each other.
 
 When the chosen skill ends without asking what comes next, tell the user the row's "Next" in one line. When it asks (e.g. plan-creator Step 5), say nothing extra.
 

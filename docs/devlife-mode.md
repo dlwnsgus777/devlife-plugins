@@ -37,8 +37,8 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
    | 여러 하위 작업으로 나뉘는 큰 기능 | `spec-creator` |
    | 요구사항 PDF | `pdf-to-spec` |
    | 작업 하나의 계획 | `plan-creator` |
-   | 승인된 계획 폴더가 있고 PR까지 갈 일 | `develop-flow`(설치돼 있으면), 없으면 `tdd-subagent` → `verify` → `pr` |
-   | 승인된 계획, TDD만 | `tdd-subagent` / `tdd-agent-team`(팀·병렬을 말할 때) |
+   | 승인된 계획 폴더가 있고 PR까지 갈 일 | `develop-flow`(설치돼 있으면), 없으면 TDD 스킬(아래처럼 고름) → `verify` → `pr` |
+   | 승인된 계획, TDD만 | `tdd-subagent` / `tdd-agent-team`(아래처럼 고름) |
    | 테스트만 쓰거나 고침 | `test-writing` |
    | 구현이 끝나 동작을 확인 | `verify` |
    | 저장소 검증 방법 만들기 | `create-verify` |
@@ -50,6 +50,10 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
    | cmux 제어 | `cmux` |
    | Markdown → HTML | `md-to-html` |
    | 그 밖의 일 | 스킬 없이 바로 처리 |
+
+   **TDD 스킬 고르기** — 사용자가 "TDD 팀으로"처럼 방식을 이미 말했으면 묻지 않고 그대로 씁니다. 말하지 않았으면 넘기기 전에 둘 중 하나를 고르게 묻고, 하나에 추천을 붙입니다.
+   - 태스크끼리 순서가 묶여 있으면 `tdd-subagent`를 추천합니다.
+   - 서로 독립적인 태스크가 여러 개면 `tdd-agent-team`을 추천합니다.
 
 4. **다음 단계 알려 주기** — 고른 스킬이 끝나고 다음을 묻지 않으면 규칙표의 "다음"을 한 줄로 알려 줍니다.
 5. **신호 기록** — 아래 경우에 `~/.claude/devlife/signals.md`에 한 줄 남깁니다.
