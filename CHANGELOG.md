@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-09
+
+### devlife-tools
+
+| Skill | Version | Change |
+|-------|---------|--------|
+| `devlife-mode` | `1.1.0` | 승인된 계획을 TDD로 넘길 때 방식을 말하지 않았으면 `tdd-subagent`·`tdd-agent-team` 중 고르게 묻고 하나를 추천(순서가 묶인 태스크 → subagent, 독립 태스크 여러 개 → team). PR까지 가는 경로의 fallback도 같음 |
+
 ## 2026-12-04
 
 ### devlife-tools

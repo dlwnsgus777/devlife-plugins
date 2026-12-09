@@ -80,7 +80,7 @@ TDD 실행 워크플로우. Red/Green/Refactor 사이클을 서브에이전트 �
 
 | Skill | Version | Description |
 |-------|---------|-------------|
-| `devlife-mode` | `1.0.0` | 진입 스킬 — 개발 요청을 규칙표로 맞는 스킬에 보냄, 내 규칙표(`~/.claude/devlife/routing.local.md`) 우선, 신호 기록으로 playbook·규칙표 줄 제안 |
+| `devlife-mode` | `1.1.0` | 진입 스킬 — 개발 요청을 규칙표로 맞는 스킬에 보냄, 내 규칙표(`~/.claude/devlife/routing.local.md`) 우선, 신호 기록으로 playbook·규칙표 줄 제안 |
 | `verify` | `1.0.0` | 끝난 작업 검증 — GATE(빌드·테스트), 구현하지 않은 서브에이전트의 독립 검증, 로컬 체크리스트 리뷰, 조건별 통과·실패·미검증 보고 |
 | `create-verify` | `1.0.0` | 저장소의 `.claude/skills/verify/`(실행·준비 확인·조작·근거·정리, 체크리스트)를 만들고 한 번 돌려 봄 |
 | `pr` | `1.0.0` | `git remote`로 GitHub(`gh`)·Bitbucket을 골라 PR 생성 — 저장소 템플릿, writing-check 점검, 확인 후 push·생성 |
