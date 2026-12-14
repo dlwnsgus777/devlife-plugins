@@ -8,6 +8,7 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
 - 개발 일을 시작할 때 (훅이 자동으로 안내)
 - 어떤 스킬을 써야 할지 모를 때
 - 쓰면서 쌓인 신호를 돌아보고 내 규칙표·playbook을 정리할 때 ("devlife 회고")
+- 여러 단계 작업에 내 principle을 적용할 때 (자동)
 
 > 질문, 조회, 한 단계로 끝나는 수정에는 스킬을 쓰지 않고 바로 답합니다.
 
@@ -27,6 +28,9 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
 
 ## 실행 흐름
 
+0. **principle 적용**
+   - **끝났다고 말하기 전에 확인 (기본 principle)** — 모든 작업에 적용합니다. 끝났다, 고쳤다, 머지됐다, 동작한다고 말하기 전에 실제 결과를 봅니다. 실제 결과는 명령의 종료 코드와 출력 전체, 실행 중인 앱, git·PR 화면·DB 같은 원래 출처의 현재 상태입니다. 답에 그 근거를 적습니다. 컴파일 통과, 앞에서 한 보고, 잘린 출력은 근거가 아닙니다. 확인할 수 없으면 "미확인"이라고 쓰고 확인에 필요한 것을 적습니다.
+   - **내 principle 읽기** — 두 단계 이상인 작업이면 `~/.claude/devlife/principles.local.md`를 읽습니다. "언제"가 맞는 principle은 파일 전체를 읽고 적용합니다. 답에는 결정을 바꾼 principle과 바뀐 결정을 한 줄씩 적습니다. 이번 세션에 사용자가 다르게 지시했으면 그 지시를 따르고, 어떤 principle을 따르지 않았는지 말합니다.
 1. **내 규칙표 읽기** — `~/.claude/devlife/routing.local.md`가 있으면 먼저 읽습니다. 겹치면 내 규칙표가 이깁니다.
 2. **playbook 확인** — `~/.claude/devlife/playbooks/`에 이 종류의 playbook이 있으면 그대로 따릅니다.
 3. **규칙표로 고르기**
@@ -41,9 +45,9 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
    | 승인된 계획, TDD만 | `tdd-subagent` / `tdd-agent-team`(아래처럼 고름) |
    | 테스트만 쓰거나 고침 | `test-writing` |
    | 구현이 끝나 동작을 확인 | `verify` |
-   | 저장소 검증 방법 만들기 | `create-verify` |
    | PR 올리기 | `pr` |
    | 결정을 남기거나 바꿈 | `decision-write` |
+   | 내가 고친 것을 돌아보고 principle·체크리스트 만들기 | `rework` |
    | 다른 사람이 읽는 글 | `writing-check` |
    | 읽기 어려운 글 | `korean-ste` 읽기 방식 |
    | Codex에게 맡기기 | `devlife-team-starter` → `devlife-codex` |
@@ -74,11 +78,15 @@ devlife 플러그인의 진입 스킬입니다. 개발 요청이 오면 어떤 �
 ├── routing.local.md   ← 내 규칙표 (먼저 읽음, 맨 위에 문턱 설정)
 ├── signals.md         ← 신호 기록
 ├── playbooks/         ← 승인한 playbook
-└── checklists/        ← 다른 스킬이 읽는 체크리스트
+├── principles.local.md ← principle 목록 (여러 단계 작업 시작 때 읽음)
+├── principles/        ← principle 하나에 파일 하나 (rework가 씀)
+├── checklists/        ← verify가 읽는 체크리스트
+└── rework/            ← 되돌림 기록 (rework)
 ```
 
 플러그인에는 들어가지 않고, 처음 기록할 때 만들어집니다.
 
 ## 관련 스킬
 
+- [rework](./rework.md) — 되돌림 기록에서 principle·체크리스트를 만듦
 - [plan-creator](./plan-creator.md), [tdd-subagent](./tdd-subagent.md), [writing-check](./writing-check.md) — 규칙표가 가장 자주 보내는 스킬

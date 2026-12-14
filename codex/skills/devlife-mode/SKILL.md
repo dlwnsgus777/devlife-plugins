@@ -1,13 +1,11 @@
 ---
 name: devlife-mode
 description: >
-  Entry router of the devlife plugin. Decides which devlife skill a development request
-  goes to — plan, TDD, tests, decisions, writing for others — so the user
-  does not need to know trigger phrases. Reads the user's own routing table
-  (~/.claude/devlife/routing.local.md) first, then this skill's table. Records routing
-  signals in ~/.claude/devlife/signals.md and proposes a playbook or a routing line once a
-  threshold is crossed. AGENTS.md points here. Also use on "devlife 회고",
-  "어떤 스킬 써야 해?", "devlife-mode". Small questions and lookups need no skill.
+  Entry router of the devlife plugin. Picks which devlife skill a user's request goes to —
+  plan, TDD, tests, decisions, writing for others — so the user does not need to know
+  trigger phrases. Adapts to the user over time. Use at the start of a user's request, and on
+  "devlife 회고", "어떤 스킬 써야 해?", "devlife-mode". Small questions and lookups need no
+  skill.
 ---
 
 # devlife-mode
@@ -21,6 +19,19 @@ Pick the path for a development request, then hand off. This skill does no work 
 - A question, a lookup, or a one-step change needs no skill. Answer it directly.
 - When the request fits two rows and the choice changes the result, ask one sentence. Otherwise pick the first matching row.
 - Never write to `~/.claude/devlife/` without a reason listed in "Signals" below. Never write playbooks or routing lines before the user says yes.
+
+## Principles
+
+Built-in principle, applied to every task:
+
+- **Check before saying done.** Before reporting a task done, fixed, merged, or working, look at the real result: the command's exit code and full output, the running app, or the current state from its source (git, PR page, DB). Name that evidence in the reply. A passing compile, your own earlier report, or a truncated output (`tail -1`) is not evidence. When you cannot check it, say "미확인" and what is needed to check it.
+
+The user's principles grow out of their own corrections (the Claude Code `rework` skill writes them). Apply them to every task of two or more steps, whichever skill runs it.
+
+1. If `~/.claude/devlife/principles.local.md` exists, read it at the start of the task. Each row names a principle, its file, and when it applies.
+2. For each principle whose "Applies when" fits the task, read its file in full before acting on it.
+3. In the reply, name each principle that changed a decision and the decision it changed, in one line each. Name only principles whose file was read in this session.
+4. When a principle conflicts with an explicit instruction of the user in this session, follow the user and say which principle was set aside.
 
 ## Routing order
 
@@ -37,7 +48,6 @@ Pick the path for a development request, then hand off. This skill does no work 
 | A plan for one task | `plan-creator` | `tdd-subagent` |
 | An approved plan | `tdd-subagent` | `verify` |
 | Implementation is done; check it works before reporting or a PR | `verify` | `pr` |
-| Writing the repo's own verify instructions (`.claude/skills/verify/`) | `create-verify` | `verify` |
 | Opening a pull request | `pr` | — |
 
 | Recording or reversing a decision | `decision-write` | — |
@@ -82,7 +92,7 @@ Thresholds can be changed by settings at the top of `routing.local.md`, e.g. `un
 
 ## devlife 회고
 
-On "devlife 회고": read `signals.md` and `routing.local.md`, then show, per signal, what crossed its threshold and the proposal for each. Change nothing before the user approves each item.
+On "devlife 회고": read `signals.md` and `routing.local.md`, then show, per signal, what crossed its threshold and the proposal for each. Change nothing before the user approves each item. Corrections of agent output are reviewed by the Claude Code `rework` skill, not here.
 
 ## Files
 
@@ -91,7 +101,10 @@ On "devlife 회고": read `signals.md` and `routing.local.md`, then show, per si
 ├── routing.local.md   ← the user's table; read first; threshold settings on top
 ├── signals.md         ← signal log
 ├── playbooks/         ← approved playbooks only
-└── checklists/        ← checklists other skills read (not used by this skill)
+├── principles.local.md ← principle list; read at the start of multi-step work
+├── principles/        ← one file per principle (written by rework)
+├── checklists/        ← checklists verify reads (written by rework or the user)
+└── rework/            ← rework records (rework)
 ```
 
 None of these files ship with the plugin.
