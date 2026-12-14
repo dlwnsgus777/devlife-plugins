@@ -37,5 +37,4 @@
 
 ## 관련 스킬
 
-- [create-verify](./create-verify.md) — 저장소의 `.claude/skills/verify/`를 만듭니다
 - [pr](./pr.md) — 검증 다음 단계
