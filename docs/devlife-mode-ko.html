@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devlife-mode · rework 스킬 (한글 번역)</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --ink: #1f2328; --muted: #6a6f76; --line: #d9d6cc;
+    --card: #ffffff; --accent: #2563eb; --accent-soft: #e8efff;
+    --ask: #c2410c; --ask-soft: #fff1e6; --ok: #15803d; --ok-soft: #e8f6ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 22px; margin: 64px 0 10px; padding-top: 20px; border-top: 2px solid var(--ink); }
+  h3 { font-size: 17px; margin: 36px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h4 { font-size: 15px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); }
+  .src { font-size: 13px; color: var(--muted); }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #efede6; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1f2328; color: #e6e6e6; padding: 14px 16px; border-radius: 10px; overflow-x: auto; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { background: #efede6; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .desc { background: var(--accent-soft); border: 1px solid #b7c9f7; border-radius: 10px; padding: 12px 16px; }
+  .note { background: var(--ask-soft); border: 1px solid #f3c3a3; border-radius: 10px; padding: 10px 14px; }
+  nav { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 20px 0; }
+  nav a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>devlife-mode · rework 스킬 (한글 번역)</h1>
+<p class="lead">영어로 쓴 두 스킬 본문을 한국어로 옮긴 문서입니다. 원문의 순서와 내용을 그대로 따릅니다. 원래 한국어인 인용문과 파일 이름은 그대로 둡니다.</p>
+<p class="src">원문: <code>skills/devlife-mode/SKILL.md</code> (1.2.0), <code>skills/rework/SKILL.md</code> (1.0.0). 사람용 요약은 <code>docs/devlife-mode.md</code>, <code>docs/rework.md</code>에 있습니다.</p>
+<nav>
+  <a href="#mode">1. devlife-mode</a> · <a href="#rework">2. rework</a>
+</nav>
+
+<!-- ========================= devlife-mode ========================= -->
+<h2 id="mode">1. devlife-mode</h2>
+
+<div class="desc">
+<p><strong>설명(frontmatter)</strong> — devlife 플러그인의 진입 라우터입니다. 사용자의 요청을 어떤 devlife 스킬로 보낼지 정합니다(계획, TDD, 테스트, 결정, 다른 사람이 읽는 글, Codex에 넘기기). 그래서 사용자는 트리거 문구를 몰라도 됩니다. 쓸수록 사용자에게 맞춰집니다. 사용자의 요청이 시작될 때, 그리고 \"devlife 회고\", \"어떤 스킬 써야 해?\", \"devlife-mode\"에 씁니다. 작은 질문과 조회에는 스킬이 필요 없습니다.</p>
+</div>
+
+<p>개발 요청의 길을 고르고 넘깁니다. 이 스킬은 직접 일하지 않습니다. 넘겨받는 스킬의 확인 지점이나 CLAUDE.md의 확인 지점을 건너뛰지 않습니다.</p>
+
+<h3>규칙</h3>
+<ul>
+  <li>길은 요청, 작업 폴더, <code>git</code> 상태로만 정합니다. 길을 정하려고 다른 도구(Jira, Confluence, 웹)를 부르지 않습니다. 고른 스킬이 자기 맥락을 모읍니다.</li>
+  <li>길만 정합니다. 고른 스킬이 자기 단계와 확인을 진행합니다("계획을 <code>/plan-creator</code>로 먼저 작성할까요?", 단계별 피드백, push나 PR 전 확인).</li>
+  <li>질문, 조회, 한 단계로 끝나는 수정에는 스킬이 필요 없습니다. 바로 답합니다.</li>
+  <li>요청이 두 줄에 맞고 어느 쪽을 고르냐에 따라 결과가 달라지면 한 문장으로 묻습니다. 그렇지 않으면 처음 맞는 줄을 고릅니다.</li>
+  <li>이 플러그인 밖의 스킬(아래 표에서 <code>optional</code>)은 사용 가능한 스킬 목록에 있을 때만 고릅니다. 없으면 그 줄의 대안을 씁니다.</li>
+  <li>아래 "신호"에 적힌 이유 없이 <code>~/.claude/devlife/</code>에 쓰지 않습니다. 사용자가 예라고 하기 전에는 playbook이나 규칙표 줄을 쓰지 않습니다.</li>
+</ul>
+
+<h3>Principle</h3>
+<p>모든 작업에 적용하는 기본 principle:</p>
+<ul>
+  <li><strong>끝났다고 말하기 전에 확인합니다.</strong> 작업이 끝났다, 고쳤다, 머지됐다, 동작한다고 말하기 전에 실제 결과를 봅니다. 실제 결과는 명령의 종료 코드와 출력 전체, 실행 중인 앱, 원래 출처(git, PR 화면, DB)의 현재 상태입니다. 답에는 그 근거를 적습니다. 컴파일 통과, 앞에서 내가 한 보고, 잘린 출력(<code>tail -1</code>)은 근거가 아닙니다. 확인할 수 없으면 "미확인"이라고 쓰고, 확인에 필요한 것을 적습니다.</li>
+</ul>
+<p>사용자의 principle은 그 사람이 고친 것에서 자랍니다(<code>rework</code> 스킬이 씁니다). 어떤 스킬이 맡든, 두 단계 이상인 모든 작업에 적용합니다.</p>
+<ol>
+  <li><code>~/.claude/devlife/principles.local.md</code>가 있으면 작업을 시작할 때 읽습니다. 각 줄에 principle 이름, 파일, 적용하는 때가 있습니다.</li>
+  <li>"Applies when"(적용하는 때)이 이 작업에 맞는 principle은, 그것에 따라 행동하기 전에 파일 전체를 읽습니다.</li>
+  <li>답에는 결정을 바꾼 principle과 바뀐 결정을 한 줄씩 적습니다. 이번 세션에 파일을 읽은 principle만 적습니다.</li>
+  <li>principle이 이번 세션에서 사용자가 명시한 지시와 부딪히면 사용자를 따르고, 어떤 principle을 따르지 않았는지 말합니다.</li>
+</ol>
+
+<h3>라우팅 순서</h3>
+<ol>
+  <li><code>~/.claude/devlife/routing.local.md</code>가 있으면 읽습니다. 거기에 맞는 줄이 있으면 그 줄이 이깁니다.</li>
+  <li><code>~/.claude/devlife/playbooks/</code>에 이 종류의 일에 맞는 playbook이 있으면 따릅니다.</li>
+  <li>그 밖에는 아래 표를 씁니다.</li>
+</ol>
+
+<h3>규칙표</h3>
+<table>
+  <tr><th>상황</th><th>스킬</th><th>다음</th></tr>
+  <tr><td>무엇을 만들지 아직 모호함. 아이디어 정리가 필요함</td><td><code>devlife-brainstorming</code></td><td><code>plan-creator</code></td></tr>
+  <tr><td>여러 하위 작업으로 나뉘는 큰 기능</td><td><code>spec-creator</code></td><td>하위 작업마다 <code>plan-creator</code></td></tr>
+  <tr><td>요구사항 PDF</td><td><code>pdf-to-spec</code></td><td><code>plan-creator</code></td></tr>
+  <tr><td>작업 하나의 계획</td><td><code>plan-creator</code></td><td><code>develop-flow</code> 또는 <code>tdd-*</code></td></tr>
+  <tr><td>승인된 계획 폴더(<code>docs/spec/{ticket}-{slug}/</code>)가 있고 PR까지 갈 일</td><td><code>develop-flow</code> (optional)</td><td>PR 뒤에 끝남. 대안: "TDD 스킬 고르기"대로 고른 TDD 스킬 → <code>verify</code> → <code>pr</code></td></tr>
+  <tr><td>승인된 계획. TDD만</td><td>"TDD 스킬 고르기"대로 <code>tdd-subagent</code> 또는 <code>tdd-agent-team</code></td><td><code>verify</code></td></tr>
+  <tr><td>테스트만 쓰거나 고침</td><td><code>test-writing</code></td><td>—</td></tr>
+  <tr><td>구현이 끝남. 보고나 PR 전에 동작 확인</td><td><code>verify</code></td><td><code>pr</code></td></tr>
+  <tr><td>PR 올리기</td><td><code>pr</code></td><td>—</td></tr>
+  <tr><td>결정을 기록하거나 뒤집기</td><td><code>decision-write</code></td><td>—</td></tr>
+  <tr><td>사용자가 고친 것을 돌아보고 그것으로 principle과 체크리스트를 키우기("되돌림 분석")</td><td><code>rework</code></td><td>—</td></tr>
+  <tr><td>다른 사람이 읽는 글(Slack, 메일, PR 설명, Jira, Confluence)</td><td><code>writing-check</code></td><td><code>korean-ste</code> (writing-check가 부름)</td></tr>
+  <tr><td>사용자가 읽기 어려워하는 글("이 답 안 읽혀", "정리해서 보여줘")</td><td><code>korean-ste</code> (읽기 방식)</td><td>—</td></tr>
+  <tr><td>cmux에서 Codex에게 작업 넘기기</td><td><code>devlife-team-starter</code>, 그다음 <code>devlife-codex</code></td><td>결과 파일 읽기</td></tr>
+  <tr><td>cmux pane, 브라우저, 알림 제어</td><td><code>cmux</code></td><td>—</td></tr>
+  <tr><td>Markdown 파일을 HTML 페이지로</td><td><code>md-to-html</code></td><td>—</td></tr>
+  <tr><td>그 밖의 일</td><td>스킬 없음</td><td>바로 처리. 두 단계 이상 걸렸으면 <code>unrouted</code> 기록</td></tr>
+</table>
+
+<h4>TDD 스킬 고르기</h4>
+<p>사용자가 방식을 이미 말했으면(예: "TDD 팀으로", "서브에이전트로") 묻지 않고 그대로 씁니다. 말하지 않았으면 넘기기 전에 <code>AskUserQuestion</code>으로 묻고, 한 선택지에 "(추천)"을 붙입니다.</p>
+<ul>
+  <li><code>tdd-subagent</code> — 계획의 태스크가 순서대로 서로 묶여 있으면 추천합니다.</li>
+  <li><code>tdd-agent-team</code> — 서로 묶이지 않은 태스크가 여러 개면 추천합니다.</li>
+</ul>
+<p>고른 스킬이 다음을 묻지 않고 끝나면 그 줄의 "다음"을 한 줄로 알려 줍니다. 스킬이 묻는 경우(예: plan-creator Step 5)에는 따로 말하지 않습니다.</p>
+
+<h3>신호</h3>
+<p><code>~/.claude/devlife/signals.md</code>에 한 줄을 덧붙입니다(처음 쓸 때 폴더와 파일을 만듭니다).</p>
+<pre><code>YYYY-MM-DD | &lt;signal&gt; | &lt;kind or target&gt; | &lt;short note&gt;</code></pre>
+<table>
+  <tr><th>신호</th><th>언제 기록</th><th>문턱</th><th>제안</th></tr>
+  <tr><td><code>unrouted</code></td><td>표에 맞는 줄이 없는 일이 두 단계 이상 걸림. 단계를 적음. 예: <code>재현 테스트 → 원인 → 수정 → 확인</code></td><td>같은 종류 세 번째 줄</td><td>playbook 만들기</td></tr>
+  <tr><td><code>misroute</code></td><td>사용자가 길을 고침("아니 그거 말고 X로")</td><td>같은 방향 두 번째 줄</td><td><code>routing.local.md</code>에 줄 추가</td></tr>
+  <tr><td><code>skipped</code></td><td>사용자가 스킬의 같은 단계를 거절하거나 건너뜀</td><td>회고 때</td><td>그 스킬 단계 변경 제안</td></tr>
+  <tr><td><code>used</code></td><td>playbook이나 <code>routing.local.md</code> 줄을 씀</td><td>60일 동안 안 쓰임, 회고 때</td><td>지우기 제안</td></tr>
+</table>
+<p><code>unrouted</code>의 종류: <code>bug-fix</code>, <code>investigate</code>, <code>small-change</code>, <code>refactor</code>, <code>docs</code>, <code>ops</code>, <code>other</code>. 같은 종류끼리 셀 수 있게 이 중 하나를 씁니다.</p>
+<p>문턱은 <code>routing.local.md</code> 맨 위 설정으로 바꿀 수 있습니다. 예: <code>unrouted-threshold: 4</code>.</p>
+
+<h4>제안하기</h4>
+<ul>
+  <li><code>unrouted</code> 요청을 처리하기 전에 <code>signals.md</code>를 읽습니다. 이 요청이 그 종류의 세 번째가 되면, 일을 시작하기 전에 한 번 묻습니다: "이 절차가 세 번째입니다(bug-fix). playbook으로 만들어 둘까요?"</li>
+  <li>예라고 하면: 기록된 단계로 <code>~/.claude/devlife/playbooks/&lt;kind&gt;.md</code>를 쓰고, 그것을 가리키는 줄을 <code>routing.local.md</code>에 더합니다.</li>
+  <li>아니라고 하면: 그 종류의 마지막 줄에 <code> (declined)</code>를 붙입니다. 그 종류는 다시 묻지 않습니다.</li>
+  <li>세션 중에는 문턱을 넘는 순간에만 묻습니다. 나머지는 "devlife 회고"까지 기다립니다.</li>
+  <li>playbook이 다른 사람에게도 쓸모 있어 보이면, 플러그인에 제안할지 따로 묻습니다.</li>
+</ul>
+
+<h4>따로 두는 것</h4>
+<ul>
+  <li>말투나 일하는 방식에 대한 지적은 지금처럼 auto memory에 둡니다.</li>
+  <li>TDD 실행의 병목은 <code>tdd-retro</code>로 갑니다.</li>
+  <li><code>signals.md</code>에는 라우팅, playbook, 스킬 단계 신호만 둡니다.</li>
+</ul>
+
+<h3>devlife 회고</h3>
+<p>"devlife 회고"라고 하면 <code>signals.md</code>와 <code>routing.local.md</code>를 읽고, 신호마다 문턱을 넘은 것과 그 제안을 보여 줍니다. 사용자가 항목마다 승인하기 전에는 아무것도 바꾸지 않습니다. AI 결과를 고친 기록은 여기서 다루지 않고 <code>rework</code>가 다룹니다.</p>
+
+<h3>파일</h3>
+<pre><code>~/.claude/devlife/
+├── routing.local.md    ← 사용자의 표. 먼저 읽음. 맨 위에 문턱 설정
+├── signals.md          ← 신호 기록
+├── playbooks/          ← 승인된 playbook만
+├── principles.local.md ← principle 목록. 여러 단계 작업을 시작할 때 읽음
+├── principles/         ← principle 하나에 파일 하나 (rework가 씀)
+├── checklists/         ← verify가 읽는 체크리스트 (rework나 사용자가 씀)
+└── rework/             ← 되돌림 기록 (rework)</code></pre>
+<p>이 파일들은 플러그인에 들어 있지 않습니다.</p>
+
+<p class="note">Codex 사본(<code>codex/skills/devlife-mode/SKILL.md</code>)은 같은 뼈대입니다. 차이: SessionStart 훅 대신 AGENTS.md가 이 스킬을 가리킵니다. 표에 <code>pdf-to-spec</code>, <code>develop-flow</code>, <code>test-writing</code>, Codex 넘기기, <code>md-to-html</code>, <code>rework</code> 줄이 없습니다. 승인된 계획은 <code>tdd-subagent</code>로만 보냅니다. principle을 쓰는 것은 Claude Code의 <code>rework</code> 스킬이라고 적혀 있습니다.</p>
+
+<!-- ========================= rework ========================= -->
+<h2 id="rework">2. rework</h2>
+
+<div class="desc">
+<p><strong>설명(frontmatter)</strong> — 사용자가 에이전트 결과를 반복해서 고친 것을 그 사람의 principle, 체크리스트, 규칙표 줄로 바꿉니다. 그래서 devlife 플러그인이 쓰는 사람에게 맞게 자랍니다. \"되돌림 기록\", \"되돌림 분석\", \"rework\", \"내가 고친 것 정리해줘\", \"principle 만들어줘\", \"되돌림 회고\"에 씁니다. 라우팅 신호(devlife-mode \"devlife 회고\")나 PR 리뷰에는 쓰지 않습니다.</p>
+</div>
+
+<p>사용자가 고친 것을 에이전트가 다음에 읽을 규칙으로 바꿉니다. 사용자가 두 번 고친 것은 그 사람 머릿속에만 있는 규칙입니다. 이 스킬은 그것을 파일로 옮깁니다.</p>
+<p><code>SKILL_DIR</code>는 이 파일이 있는 폴더입니다. 기록은 <code>~/.claude/devlife/rework/</code>에 쌓입니다.</p>
+
+<h3>규칙</h3>
+<ul>
+  <li>부를 때만 실행합니다. 예약 실행이나 훅을 설치하지 않습니다. 사용자가 자동 실행을 원하면 직접 예약할 수 있게 명령(<code>python3 SKILL_DIR/scripts/rework.py</code>)을 보여 줍니다.</li>
+  <li>대화 기록은 이 컴퓨터 밖으로 나가지 않습니다. 분류는 사용자의 <code>claude -p</code>로 하고 그 사람의 구독 사용량을 씁니다. 그래서 분류 전에 호출 수를 보여 주고 묻습니다.</li>
+  <li>principle, 체크리스트 줄, 규칙표 줄, 스킬 수정은 사용자가 그 항목을 승인한 뒤에만 씁니다.</li>
+  <li>플러그인 스킬 파일은 고치지 않습니다. 다음 플러그인 업데이트가 덮어씁니다. 대신 플러그인 변경으로 제안합니다.</li>
+  <li><code>rework.md</code>의 행은 그대로 둡니다. 잘못된 행은 사용자가 직접 고칠 수 있습니다.</li>
+</ul>
+
+<h3>Step 1. 모으고 분류하기</h3>
+<p>사용자가 이미 모은 기록만 보자고 하면 이 단계를 건너뜁니다.</p>
+<ol>
+  <li>후보 수를 셉니다: <code>python3 SKILL_DIR/scripts/rework.py --dry-run</code>. 호출 수 = 후보 수 ÷ 30, 올림.</li>
+  <li>기간을 고릅니다. 첫 실행 뒤로는 스크립트가 마지막 실행 이후를 모두 읽습니다. 첫 실행(<code>~/.claude/devlife/rework/state.json</code> 없음)이면 <code>AskUserQuestion</code>으로 묻습니다.
+    <ul>
+      <li>최근 7일 (추천) — <code>--hours 168</code></li>
+      <li>전체 기간 — <code>--all</code>. 기록이 길면 호출이 많다고 알려 줍니다(후보 4,500개에 호출 약 150번).</li>
+    </ul>
+  </li>
+  <li>한 번 묻습니다: "후보 N개, 분류 호출 M번입니다(구독 사용량을 씁니다). 진행할까요?"</li>
+  <li><code>python3 SKILL_DIR/scripts/rework.py [--hours 168 | --all]</code>을 실행합니다. M이 10보다 크면 백그라운드로 실행하고 끝나면 이어갑니다. 실패한 묶음은 건너뛰고 다음 실행에서 다시 시도합니다. 몇 개가 실패했는지 알립니다.</li>
+</ol>
+<p>스크립트는 되돌림 행을 <code>rework.md</code>에, 날짜별 수를 <code>daily.md</code>에 붙입니다(비율 = 되돌림 ÷ 사용자 입력 수, 요구사항 변경 제외).</p>
+
+<h3>Step 2. 쌓인 기록 읽기</h3>
+<ol>
+  <li><code>python3 SKILL_DIR/scripts/rework.py --pending</code>을 실행합니다. 지난 회고 이후 더해진 행을 출력합니다.</li>
+  <li>이미 있는 것을 읽습니다(있을 때): <code>~/.claude/devlife/principles.local.md</code>와 거기 적힌 principle 파일, <code>~/.claude/devlife/checklists/*.md</code>, <code>~/.claude/devlife/routing.local.md</code>.</li>
+</ol>
+
+<h3>Step 3. 실수 종류로 묶기</h3>
+<ol>
+  <li>원인이 <code>요구사항 변경</code>이나 <code>판단 불가</code>인 행을 뺍니다.</li>
+  <li>남은 행을 표현이 아니라 실수의 종류로 묶습니다. "티켓 본문이 있는데 없다고 함"과 "컨트롤러 확인 없이 URL 경로 단정"은 한 종류입니다: 원본을 열지 않고 사실을 말함.</li>
+  <li>행이 두 개 이상인 종류만 남깁니다. 한 행은 일화입니다.</li>
+  <li>종류가 이미 있는 규칙(principle, 체크리스트 줄)과 맞으면 그 규칙을 놓친 것입니다. 그 종류에 <code>기존 규칙 놓침</code>을 표시합니다. Step 4에서 그 규칙을 한 단계 위로 올리는 제안을 합니다.</li>
+</ol>
+
+<h3>Step 4. 자리 고르기</h3>
+<p>종류마다 아래 순서에서 그것을 막을 수 있는 첫 자리를 고릅니다. 행의 <code>옮길 곳</code>은 참고만 하고, 행을 보고 정합니다.</p>
+<table>
+  <tr><th>순서</th><th>자리</th><th>언제</th><th>이 스킬이 하는 일</th></tr>
+  <tr><td>1</td><td>검사</td><td>저장소의 lint, 스크립트, 타입, 테스트가 기계적으로 잡을 수 있음</td><td><code>plan-creator</code>로 할 저장소 작업으로 제안. 여기서 만들지 않음</td></tr>
+  <tr><td>2</td><td>principle</td><td>작업과 저장소에 상관없는 판단 규칙</td><td>principle 파일을 씀</td></tr>
+  <tr><td>3</td><td>체크리스트</td><td>검토자가 diff에서 볼 수 있음</td><td><code>verify</code>가 읽는 체크리스트에 줄 추가</td></tr>
+  <tr><td>4</td><td>routing</td><td>맞는 스킬을 건너뛰었거나 같은 절차가 반복됨</td><td>devlife-mode 형식대로 <code>routing.local.md</code> 줄이나 playbook 추가</td></tr>
+  <tr><td>5</td><td>스킬 수정</td><td>특정 스킬의 단계나 틀이 원인</td><td>개인 스킬(<code>~/.claude/skills/</code>): 정확한 수정안 제안. 플러그인 스킬: 플러그인 변경 제안만 하고 쓰지 않음</td></tr>
+</table>
+<p>검사가 강제하는 규칙에는 principle이 필요 없습니다. 아무것도 강제하지 않는 규칙은 principle이나 체크리스트 줄로 쓰고, <code>Enforced by</code> 칸에 그렇게 적습니다.</p>
+
+<h3>Step 5. 제안하기</h3>
+<p>번호 붙은 표 하나를 보여 주고, 적용할 번호를 묻습니다("1, 3 승인").</p>
+<table>
+  <tr><th>번호</th><th>묶음</th><th>근거</th><th>옮길 곳</th><th>쓸 내용</th><th>파일</th></tr>
+</table>
+<ul>
+  <li>근거: 행 수와, 날짜가 붙은 인용 두 개.</li>
+  <li>쓸 내용: 쓸 글 그대로, 사용자의 언어로.</li>
+  <li>두 행 이상인 종류가 없으면 그렇다고 말하고 Step 7로 갑니다.</li>
+</ul>
+
+<h3>Step 6. 승인한 것 쓰기</h3>
+<ul>
+  <li><strong>principle</strong>: <code>~/.claude/devlife/principles/&lt;slug&gt;.md</code>를 쓰고, 그 줄을 <code>~/.claude/devlife/principles.local.md</code>에 더합니다. 처음이면 아래 머리글로 파일을 만듭니다.</li>
+  <li><strong>체크리스트</strong>: <code>~/.claude/devlife/checklists/&lt;topic&gt;.md</code>에 ID 붙은 항목을 덧붙입니다. 처음이면 <code># &lt;topic&gt;</code> 제목으로 파일을 만듭니다. 그다음 이 항목이 강제하는 principle의 <code>Enforced by</code>를 고칩니다.</li>
+  <li><strong>routing</strong>: devlife-mode의 "제안하기"대로 줄이나 playbook을 더합니다.</li>
+  <li>개인 스킬의 <strong>스킬 수정</strong>: 승인된 수정을 적용합니다.</li>
+  <li><strong>검사</strong>: 제안을 날짜, 종류와 함께 <code>~/.claude/devlife/rework/proposals.md</code>에 한 줄로 남깁니다. <code>plan-creator</code>로 할 일이 됩니다.</li>
+</ul>
+<p>그다음 <code>python3 SKILL_DIR/scripts/rework.py --mark-retro</code>를 실행합니다. 승인한 것이 없어도 실행해서 같은 행을 다시 제안하지 않게 합니다.</p>
+
+<h3>Step 7. 보고</h3>
+<ul>
+  <li>쓴 것과 각 파일의 절대 경로.</li>
+  <li><code>daily.md</code>로 본 최근 4주의 주별 비율: 되돌림 ÷ 입력.</li>
+  <li>거절된 제안 한 줄.</li>
+</ul>
+
+<h3>형식</h3>
+<p><code>~/.claude/devlife/principles.local.md</code> — devlife-mode가 작업을 시작할 때 읽는 목록:</p>
+<pre><code># Principles
+
+| Principle | File | Applies when | Rule |
+|---|---|---|---|
+| 원본 보고 말하기 | principles/check-the-source.md | 있다·없다·된다를 말하기 전 | 코드·티켓·최신 브랜치를 열어 보고 출처를 적는다 |</code></pre>
+<p><code>~/.claude/devlife/principles/&lt;slug&gt;.md</code> — principle 하나:</p>
+<pre><code># 원본 보고 말하기
+
+Applies when: 있다·없다·된다를 말하기 전
+Rule: 코드·티켓·최신 브랜치를 열어 보고 출처를 적는다.
+Enforced by: none
+
+## Evidence
+- 2026-12-02 order-api: "티켓 본문이 없다고 잘못 확인함"
+- 2026-12-05 admin-web: "API 경로를 컨트롤러 확인 없이 단정"</code></pre>
+
+<h3>파일</h3>
+<pre><code>~/.claude/devlife/
+├── principles.local.md     ← principle 목록 (devlife-mode가 읽음)
+├── principles/             ← principle 하나에 파일 하나
+├── checklists/             ← 체크리스트 파일 (verify가 읽음)
+├── routing.local.md        ← 규칙표 줄 (devlife-mode)
+└── rework/
+    ├── rework.md           ← 되돌림 행 (덧붙이기만)
+    ├── daily.md            ← 날짜별 수와 비율
+    ├── state.json          ← 처리한 id, 마지막 실행, 마지막 회고
+    ├── proposals.md        ← 승인된 검사 제안
+    └── exclude.txt         ← 건너뛸 세션 폴더 이름, 한 줄에 하나 (선택)</code></pre>
+<p>이 파일들은 플러그인에 들어 있지 않습니다.</p>
+</main>
+</body>
+</html>
