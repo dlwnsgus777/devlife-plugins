@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-11
+
+### devlife-tools
+
+| Skill | Version | Change |
+|-------|---------|--------|
+| `rework` | `1.0.0` | 신규 — 모든 세션에서 사용자가 AI 결과를 고친 순간을 `scripts/rework.py`로 모아 `claude -p`로 분류(`rework.md`, 날짜별 비율 `daily.md`). 2번 넘게 반복된 묶음을 검사 → principle → 체크리스트 → routing → 스킬 수정 순으로 가장 강한 자리에 제안하고 승인한 것만 씀. 부를 때만 실행 |
+| `devlife-mode` | `1.2.0` | 기본 principle "끝났다고 말하기 전에 확인"(실제 결과를 보고 근거를 적음) 추가. 여러 단계 작업 시작 때 `~/.claude/devlife/principles.local.md`를 읽고 해당 principle 파일을 읽어 적용, 답에 바꾼 결정을 적음. 규칙표에 `rework` 줄, `create-verify` 줄 삭제 |
+| `create-verify` | 삭제 | 스킬 삭제. `verify`는 저장소에 `.claude/skills/verify/`가 있으면 계속 읽음 |
+
 ## 2026-12-09
 
 ### devlife-tools
