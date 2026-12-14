@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-14
+
+### devlife-tools
+
+| Skill | Version | Change |
+|-------|---------|--------|
+| `briefing` | `1.0.0` | 신규 — 맡긴 작업 브리핑. 계획 문서 없이 코드를 고치기 전 작업 전 브리핑(할 일, 바꿀 곳, 끝의 기준), 요청한 마지막 단계 뒤 작업 후 브리핑(요약, 바꾼 것, 계획과 다른 것, 확인, 결정, 다음을 위해), PR 본문용 4칸. 못 끝낸 일은 `IMPOSSIBLE.md`, 측정값은 `runs.md`에 덧붙임. `briefing.local.md`로 칸 추가 |
+| `devlife-mode` | `1.3.0` | 기본 playbook 3개(`dev-work`, `bug-fix`, `investigation`) 추가, 개인 playbook이 같은 이름이면 대신하고 `extends:`면 덧붙임. 기본 principle에 작업 전·후 브리핑 추가. 규칙표에 playbook 3줄과 `briefing` 줄 |
+| `pr` | `1.1.0` | 본문을 `briefing` PR 모드로 만들고 템플릿이 있으면 그 칸에 넣음. PR이 요청의 끝이면 작업 후 브리핑 |
+
+---
+
 ## 2026-12-11
 
 ### devlife-tools

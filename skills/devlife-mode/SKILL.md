@@ -26,6 +26,8 @@ Pick the path for a development request, then hand off. This skill does no work 
 Built-in principle, applied to every task:
 
 - **Check before saying done.** Before reporting a task done, fixed, merged, or working, look at the real result: the command's exit code and full output, the running app, or the current state from its source (git, PR page, DB). Name that evidence in the reply. A passing compile, your own earlier report, or a truncated output (`tail -1`) is not evidence. When you cannot check it, say "미확인" and what is needed to check it.
+- **Brief before, when there is no plan.** Before changing code for work that has no plan document, give the before-work briefing with `briefing` and wait for a yes.
+- **Brief at the end.** When the last step the user asked for is done (commit, PR, merge, deploy), give the after-work briefing with `briefing`. A question, a lookup, or a one-step change gets no briefing.
 
 The user's principles grow out of their own corrections (the `rework` skill writes them). Apply them to every task of two or more steps, whichever skill runs it.
 
@@ -38,7 +40,21 @@ The user's principles grow out of their own corrections (the `rework` skill writ
 
 1. If `~/.claude/devlife/routing.local.md` exists, read it. A matching row there wins.
 2. If `~/.claude/devlife/playbooks/` has a playbook for this kind of work, follow it.
-3. Otherwise use the table below.
+3. Otherwise use the table below. A row that names a playbook means this skill's `playbooks/<name>.md`.
+
+## Playbooks
+
+A playbook is the order of steps for one kind of work. This plugin ships a few as a base; the user changes or adds their own.
+
+| Playbook | When |
+|---|---|
+| `dev-work` | Adding or changing behavior, two or more steps |
+| `bug-fix` | Something behaves wrong |
+| `investigation` | A question about code, data, or behavior, with nothing to change |
+
+- Open the playbook and copy its steps into the todo list before starting. Each skill a step names keeps its own confirmations.
+- A file of the same name in `~/.claude/devlife/playbooks/` takes the place of the plugin's. When its first line is `extends: <name>`, follow the plugin's playbook and apply the user's file on top of it.
+- Kinds of work with no playbook are the user's to add, by hand or through the "Proposing" steps below.
 
 ## Routing table
 
@@ -60,6 +76,10 @@ The user's principles grow out of their own corrections (the `rework` skill writ
 | Handing a task to Codex in cmux | `devlife-team-starter`, then `devlife-codex` | read the result file |
 | Controlling cmux panes, browser, notifications | `cmux` | — |
 | Turning a Markdown file into an HTML page | `md-to-html` | — |
+| Adding or changing behavior, two or more steps, and no row above fits | playbook `dev-work` | — |
+| Something behaves wrong | playbook `bug-fix` | — |
+| A question about code, data, or behavior, with nothing to change | playbook `investigation` | — |
+| Briefing the user on finished work ("브리핑해줘", "뭐 했는지 정리해줘") | `briefing` | — |
 | Anything else | no skill | handle directly; record `unrouted` when it took two or more steps |
 
 ### Choosing the TDD skill
@@ -114,10 +134,13 @@ On "devlife 회고": read `signals.md` and `routing.local.md`, then show, per si
 ~/.claude/devlife/
 ├── routing.local.md   ← the user's table; read first; threshold settings on top
 ├── signals.md         ← signal log
-├── playbooks/         ← approved playbooks only
+├── playbooks/         ← the user's playbooks; same name replaces or extends the plugin's
 ├── principles.local.md ← principle list; read at the start of multi-step work
 ├── principles/        ← one file per principle (written by rework)
 ├── checklists/        ← checklists verify reads (written by rework or the user)
+├── skills/            ← per-skill additions, e.g. briefing.local.md
+├── IMPOSSIBLE.md      ← work handed off and not finished (written by briefing)
+├── runs.md            ← one line per finished run (written by briefing)
 └── rework/            ← rework records (rework)
 ```
 

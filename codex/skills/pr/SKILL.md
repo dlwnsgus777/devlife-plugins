@@ -21,14 +21,14 @@ Open one pull request for the current branch. Never push or create anything befo
    - `bitbucket.org` → Bitbucket
    - anything else → say the host and stop.
 3. **Target branch.** The user's choice if given; otherwise the remote default (`git symbolic-ref refs/remotes/origin/HEAD`); otherwise ask.
-4. **Template**, first match: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md` (ask which when several), `docs/pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`, `.bitbucket/` templates. None → title plus a short body: 작업 요약, 리뷰 포인트, 확인 방법.
+4. **Template**, first match: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md` (ask which when several), `docs/pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`, `.bitbucket/` templates. None → the four sections of the briefing PR mode.
 5. **Material.** `git log <target>..HEAD`, `git diff --stat <target>..HEAD`, and when it exists the plan folder `docs/spec/{ticket}-{slug}/plan.md` (intent, deploy tasks, manual checks). A verify report from this session counts as 확인 방법 evidence.
 6. **Ticket key.** From the branch name or commits, pattern `[A-Z]+-\d+`. Use it in the title when the repo's recent PR titles do.
 
 ## 2. Draft
 
 - Title: match the style of the repo's recent PR titles or commits.
-- Body: fill the template. Leave out `docs/spec/**` from file lists and summaries. Small change, small body: summary of changed behavior in one or two lines, one review point. Do not restate identifiers the diff already shows.
+- Body: read `briefing`'s `SKILL.md` and follow it in PR mode, giving it the target branch. With a template, put each of its sections under the template heading that fits. Leave out `docs/spec/**` from file lists and summaries. Small change, small body. Do not restate identifiers the diff already shows.
 - Read `writing-check`'s `SKILL.md` and follow it on the body; use the final text it produces.
 
 ## 3. Confirm
@@ -54,3 +54,4 @@ After approval only:
    - GitHub: `gh pr create --base <target> --head <branch> --title <title> --body-file <file>`.
    - Bitbucket: when `bitbucket-pr-creator` is in the available skill list, read its `SKILL.md` and follow it, passing the target branch, the approved title, and the approved body; it adds default reviewers and asks its own final confirmation. Otherwise give the user the compare URL `https://bitbucket.org/<workspace>/<repo>/pull-requests/new?source=<branch>&dest=<target>` with the approved title and body to paste.
 3. Report the PR URL. If creation failed, report the error output; never retry with a changed title or body without asking.
+4. When the PR is the last step the user asked for, read `briefing`'s `SKILL.md` and follow it in After mode.
