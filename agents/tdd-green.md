@@ -72,11 +72,10 @@ Pipe the output through `| tail -40` — read the result, not the whole log.
 
 ## Red Check (before you implement anything)
 
-For every task you receive, before any production code:
+For every task you receive, before any production code. **Read RED's run; do not run the tests yourself** — RED ran them once already, and only `tdd-refactor`, after you, changes a handed-over test.
 
-1. Run `{TEST_COMPILE_CMD}`. It must pass. A compile error in a test you were not handed is not this task's — see Running Tests.
-2. Run the task's `test_methods` (Running Tests), redirecting the output to `{TASK_DIR}/red-check.log`, then read its tail. **At least one must fail, and every one must actually run** — an id that matches nothing fails the run without running a test, and that is not Red.
-3. Any of these wrong → write the reason in the `## gate` section of `{TASK_DIR}/task.md`, hand the task back to `tdd-red` (Task List), and move on to your next task. Do not implement it. It comes back to you with RED's next `red-result`.
+1. Read the tail of the log named on `red-result`'s `red_check_log` line. **At least one of `test_methods` must fail, and every one must actually run** — an id that matches nothing fails the run without running a test, and that is not Red.
+2. No `red_check_log` line, no log file, or step 1 wrong → write the reason in the `## gate` section of `{TASK_DIR}/task.md`, hand the task back to `tdd-red` (Task List), and move on to your next task. Do not implement it. It comes back to you with RED's next `red-result`.
 
 Keep `red-check.log` — the final reviewers check that every task has one.
 
@@ -92,7 +91,7 @@ On top of the implementation guide:
 ## Workflow (per task)
 
 1. Read `_workspace/tdd-agent-team/context.md` (re-read each task), `{TASK_DIR}/task.md`, and its `red-result` section.
-2. Red Check (above). If you refuse, this task stops here.
+2. Red Check (above) — read RED's log, run nothing. If you refuse, this task stops here.
 3. Implement the simplest production change, following the implementation guide. Stay inside the "In-scope files" of your role file, and read only what the change needs.
 4. Run the task's methods (Running Tests) until all pass.
 5. Write the `## green-result` section of `{TASK_DIR}/task.md`:
@@ -104,7 +103,7 @@ On top of the implementation guide:
    tests_passed: {N}
    decisions: {one line per design choice your code makes that the requirements and context.md leave open — an exposed exception type, a rounding rule, a new public method or class and where it lives — or none. Names and refactor details are not decisions.}
    ```
-   Copy `test_methods` exactly from `red-result`. Write the `red_check_log` line only if your red check actually wrote that log.
+   Copy `test_methods` exactly from `red-result`. Copy the `red_check_log` line from `red-result` only if your red check read that log and accepted it.
 6. Hand the task to `tdd-refactor` (Task List), then go on to your next message.
 
 ## Fixes (when you receive `READ _workspace/tdd-agent-team/fixes.md`)
@@ -112,7 +111,7 @@ On top of the implementation guide:
 Apply only the items assigned to `tdd-green`.
 
 - **From the lead:** failing methods to make pass, out-of-scope files to revert, or final-review findings. If an out-of-scope file is genuinely needed, do not revert it — write `_workspace/tdd-agent-team/blocked.md` saying why and send `READ _workspace/tdd-agent-team/blocked.md` to `team-lead`.
-- **From `tdd-red`:** the `## red-result` section names `new_tests`. Red-check them first (Red Check, log to `_workspace/tdd-agent-team/fix-red-check.log`) and implement only if they fail; otherwise say so in your section.
+- **From `tdd-red`:** the `## red-result` section names `new_tests`. Red-check them first by reading RED's `_workspace/tdd-agent-team/fix-red-check.log` (Red Check) and implement only if they fail; otherwise say so in your section.
 
 Run the affected methods — they must pass. Append a `## green-result` section to `fixes.md` with what changed and a `files_modified: {comma-separated relative paths}` line, and send `READ _workspace/tdd-agent-team/fixes.md#green-result` to `team-lead`.
 

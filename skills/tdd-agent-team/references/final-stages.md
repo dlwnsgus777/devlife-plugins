@@ -81,7 +81,7 @@ Keep `tdd-red`, `tdd-green`, and `tdd-refactor` running until the answer is in �
 **A behavior fix starts Red, like every task.**
 - List it twice in `fixes.md`: under `tdd-red` as the failing test to write (the domain sentence and the input), and under `tdd-green` as "make RED's new tests pass".
 - Send `READ` only to `tdd-red` (`tdd-refactor` follows the commit order above). RED hands the file on to GREEN when its tests are red, and GREEN reports to you.
-- Everything stays in `fixes.md`: each teammate appends its result section (`## red-result`, `## green-result`, `## refactor-result`), and GREEN's red check goes to `{TDD_DIR}/fix-red-check.log`. Make no other files for this.
+- Everything stays in `fixes.md`: each teammate appends its result section (`## red-result`, `## green-result`, `## refactor-result`), and RED's red run goes to `{TDD_DIR}/fix-red-check.log`, which GREEN's red check reads. Make no other files for this.
 
 **Deleting a test is your decision.** When a behavior fix leaves a test obsolete — it checks behavior the fix removes or replaces — name that test id in `tdd-red`'s items in `fixes.md`, with the reason. RED deletes only the tests listed there.
 
