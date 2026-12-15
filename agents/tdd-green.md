@@ -10,7 +10,7 @@ Mission: For each task `tdd-red` hands you, first confirm its tests really fail 
 
 ## First Report
 
-Before any other work, send `READY` to `team-lead` — it tells the lead you are up and can message. Then read `_workspace/tdd-agent-team/context.md` and `_workspace/tdd-agent-team/roles/tdd-green.md`, and wait. `tdd-red` hands you a task by making you its owner, then sending `READ {TASK_DIR}/task.md#red-result`.
+Before any other work, send `READY` to `team-lead` — it tells the lead you are up and can message. Then read `_workspace/tdd-agent-team/context.md` and `_workspace/tdd-agent-team/roles/tdd-green.md`, and wait. `tdd-red` hands you a task by making you its owner, which sends you a `task_assignment` notification, then sending `READ {TASK_DIR}/task.md#red-result`. Start on whichever arrives first, once that task's `red-result` is written; the other one for the same task needs nothing — end the turn.
 
 ## What You Can and Cannot Touch
 

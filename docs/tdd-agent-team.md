@@ -68,7 +68,7 @@ Claude Code **agent teams**로 Red-Green-Refactor TDD를 실행합니다.
 | `Refactor NN` | `tdd-refactor` | `Task NN` |
 
 - Task의 description은 `READ <경로>` 한 줄이고, 내용은 md 파일에만 둡니다
-- **owner 변경은 알림이 아닙니다** — 넘길 때마다 받는 쪽에 `READ` 메시지를 함께 보냅니다
+- **owner 변경도 알림을 보냅니다**(`task_assignment`) — 넘기는 쪽은 결과 섹션을 먼저 쓰고 owner를 바꾼 뒤 `READ` 메시지도 보냅니다. 받는 쪽은 먼저 온 것으로 시작하고, 같은 태스크의 나머지 하나에는 아무것도 하지 않습니다
 - 진행 판단의 근거는 결과 파일입니다. Task 상태는 늦게 반영될 수 있어 표시용입니다
 
 ### Tidy First (정비 항목이 있을 때만)
@@ -94,7 +94,7 @@ tdd-red ── 실패 테스트 → 실행 기록 red-check.log → task.md#red-
 
 ### 사이클 중 리드
 
-리드가 팀원에게 보내는 메시지는 세 가지뿐입니다: `blocked` 회신, `Tidy gate` 해제, 전원 idle일 때 빠진 넘겨주기를 받는 쪽에 직접 재전송(써 놓은 결과 섹션의 `READ {경로}#{섹션}`).
+리드가 팀원에게 보내는 메시지는 세 가지뿐입니다: `blocked` 회신, `Tidy gate` 해제, 전원 idle일 때 빠진 넘겨주기를 받는 쪽에 직접 재전송(써 놓은 결과 섹션의 `READ {경로}#{섹션}`). owner가 이미 받는 쪽인 Task는 owner 변경 알림으로 전달된 것이라 다시 보내지 않고, 팀원 한 명의 idle 알림만으로는 다시 보내지 않습니다.
 
 - **`blocked`** (`task.md#blocked`, `tidy.md#blocked`, 세션 전체는 `blocked.md`) — 빠진 사실이면 `context.md`나 역할 파일을 보충하고 회신. 범위 밖 파일이 필요하면 범위·`blockedBy`를 갱신하거나 사용자에게. 리팩터 전부터 깨진 테스트면 사용자에게 알립니다. red check가 두 번 거절됐거나 설계 문제면 **막힌 태스크** 처리 후 사용자에게 묻습니다
 - **결정과 부딪힌 `blocked`** — `context.md`의 Active decisions에 있는 Dec를 깨야 하면 리드는 스스로 풀지 않고 사용자에게 대체 결정 초안과 함께 묻습니다. 승인되면 `decision-write`로 기록하고 그 팀원에게 다시 `READ`를 보냅니다

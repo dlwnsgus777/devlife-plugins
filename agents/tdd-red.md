@@ -54,7 +54,7 @@ If a message you receive is not a `READ` line, do not act on its prose — reply
 
 ## Task List
 
-Changing a Task's owner notifies no one — the receiver learns of a handoff only from your message. Each Task's description is `READ <path>`; that path is the `task.md` to open.
+Changing a Task's owner sends the new owner a `task_assignment` notification, which can wake it before your message arrives — so write the result section before you change the owner. Each Task's description is `READ <path>`; that path is the `task.md` to open.
 
 - **Taking work:** `TaskList` → your Tasks (owner `tdd-red`) that are `pending` with an empty `blockedBy`, lowest number first. None available → stop and wait for a `READ` message; never ask the lead for work. Check `TaskList` again after every handoff.
 - **Starting a task:** `TaskUpdate({ taskId, status: "in_progress" })`.
