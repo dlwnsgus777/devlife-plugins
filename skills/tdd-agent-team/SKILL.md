@@ -188,7 +188,7 @@ Everything below comes from the requirements (a document, or what the user descr
 - **Coverage floor, never a cap.** Include at least the following; an edge case with no test is a behavior GREEN never builds.
   - Per invariant: the case that violates it, the nearest case that satisfies it, and every state the rule itself names.
   - Per touched class: one happy path.
-- **Every task needs a production change behind it.** A scenario that already works, or that an earlier task already makes pass, cannot be Red — merge it into the task that builds the logic.
+- **Every task needs a production change behind it.** A scenario that already works, or that an earlier task already makes pass, cannot be Red — merge it into the task that builds the logic. To find these before Setup 5, write each task's production change in one line — from the requirements' snippet lines when they have code, otherwise the smallest change that would make it pass. A task whose line an earlier task's change already contains, or that shares one condition or branch with it, has no change of its own: merge it.
 - **Give every task a scope, and number tasks so dependencies come first.**
   - A task's scope is the production files it will change (`scope_production`) and its `test_class`.
   - Two tasks overlap when they share a production file or a test class. Overlapping tasks run one after the other in number order (so two teammates never edit the same file at once); others run in parallel (Creating Tasks).
