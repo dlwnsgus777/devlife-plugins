@@ -43,7 +43,7 @@ Each role is a **plugin agent** of the `devlife` plugin — its definition lives
 **What tools can and cannot prevent.** Tools can only limit which tools a teammate has: reviewers have no `Edit`, so they cannot change files. Tools cannot limit which files a teammate reads or writes, so the teammates must keep these rules themselves:
 
 - RED does not read production code.
-- GREEN does not edit tests, does not refactor, and red-checks before it implements.
+- GREEN does not edit tests, does not refactor, and red-checks RED's run log before it implements.
 - `tdd-refactor` does not change what a test checks.
 
 If someone breaks one, the Final Verification and the `review-test` lens catch it.
@@ -111,14 +111,14 @@ Use `info/exclude`, never `.gitignore`.
 | `session.md` | lead only | lead, reviewers, next run's Setup 1 | Task list, base commit, progress |
 | `tidy/{NN}/tidy.md` | lead (header, `lead-check`); `tdd-refactor` (`tidy-result`, `blocked`) | lead, `tdd-refactor` | One Tidy First item |
 | `tasks/{NN}/task.md` | lead (header); each teammate its own sections | lead, teammates | One task and all its results |
-| `tasks/{NN}/red-check.log` | `tdd-green` | reviewers | Proof the task's tests failed first |
+| `tasks/{NN}/red-check.log` | `tdd-red` | `tdd-green`, reviewers | Proof the task's tests failed first |
 | `blocked.md` | `tdd-refactor` | lead | A block outside any task |
 | `final-test.log` | lead | reviewers | Final run of every session method |
 | `branch-diff.md` | lead | reviewers | The session's whole diff |
 | `final-review-{lens}.md` | each reviewer | lead, other reviewers | One lens's findings |
 | `rebuttal-{you}-to-{them}.md` (lens names, e.g. `rebuttal-design-to-domain.md`) | each reviewer | lead | Rebuttal of another lens |
 | `fixes.md` | lead (`## tdd-red`/`tdd-green`/`tdd-refactor` items); each owner its `## red-result`/`green-result`/`refactor-result` | assigned owners | Approved fixes |
-| `fix-red-check.log` | `tdd-green` | lead | Red check of fix tests |
+| `fix-red-check.log` | `tdd-red` | `tdd-green`, lead | Red check of fix tests |
 | `archive-{YYYYMMDD-HHMMSS}/` | lead (Setup 1) | — | A previous session, never deleted |
 
 ### 3. Detect Environment and Write `roles.env`

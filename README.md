@@ -50,7 +50,7 @@ TDD 실행 워크플로우. Red/Green/Refactor 사이클을 서브에이전트 �
 | Skill | Version | Description |
 |-------|---------|-------------|
 | `tdd-subagent` | `3.4.0` | Red/Green/Refactor 서브에이전트를 순차 실행하는 TDD — 사이클마다 리뷰어 검수, 중단된 세션 재개 지원 |
-| `tdd-agent-team` | `2.6.0` | RED·GREEN·REFACTOR 팀원이 공유 작업 목록으로 병렬 진행하는 TDD — 마지막에 도메인·테스트·설계 리뷰어 3명이 리뷰 |
+| `tdd-agent-team` | `2.7.0` | RED·GREEN·REFACTOR 팀원이 공유 작업 목록으로 병렬 진행하는 TDD — 마지막에 도메인·테스트·설계 리뷰어 3명이 리뷰 |
 | `test-writing` | `1.1.0` | 테스트 작성 규칙 — 무엇을 테스트할지, 한 테스트에 한 동작, 도메인 문장 이름, 계층별 테스트 전략 |
 
 #### Agents
@@ -81,7 +81,7 @@ TDD 실행 워크플로우. Red/Green/Refactor 사이클을 서브에이전트 �
 | Skill | Version | Description |
 |-------|---------|-------------|
 | `devlife-mode` | `1.3.0` | 진입 스킬 — 사용자의 요청을 규칙표로 맞는 스킬·playbook에 보냄, 기본 playbook(`dev-work`, `bug-fix`, `investigation`)과 내 playbook(같은 이름이면 대신하거나 `extends`로 덧붙임), 내 규칙표 우선, 신호 기록으로 playbook·규칙표 줄 제안, 여러 단계 작업에 내 principle 적용, 작업 전·후 브리핑 |
-| `briefing` | `1.0.0` | 맡긴 작업 브리핑 — 계획 없이 고치기 전 3칸(할 일, 바꿀 곳, 끝의 기준), 요청한 마지막 단계 뒤 6칸(요약, 바꾼 것, 계획과 다른 것, 확인, 결정, 다음을 위해), PR 본문 4칸 |
+| `briefing` | `1.1.0` | 맡긴 작업 브리핑 — 계획 없이 고치기 전 4칸(할 일, 바꿀 곳, 끝의 기준, 결정할 것), 요청한 마지막 단계 뒤 6칸(요약, 바꾼 것, 계획과 다른 것, 확인, 결정, 다음을 위해), PR 본문 4칸 |
 | `rework` | `1.0.0` | 모든 세션에서 사용자가 AI 결과를 고친 순간을 모아 분류(`claude -p`)하고, 2번 넘게 반복된 묶음을 검사·principle·체크리스트·routing·스킬 수정 중 가장 강한 자리로 제안해 승인한 것만 `~/.claude/devlife/`에 씀 |
 | `verify` | `1.0.0` | 끝난 작업 검증 — GATE(빌드·테스트), 구현하지 않은 서브에이전트의 독립 검증, 로컬 체크리스트 리뷰, 조건별 통과·실패·미검증 보고 |
 | `pr` | `1.1.0` | `git remote`로 GitHub(`gh`)·Bitbucket을 골라 PR 생성 — 본문은 `briefing` PR 모드(템플릿이 있으면 그 칸에), writing-check 점검, 확인 후 push·생성, 요청의 끝이면 작업 후 브리핑 |

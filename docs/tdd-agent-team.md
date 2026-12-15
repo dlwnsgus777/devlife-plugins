@@ -17,7 +17,7 @@ Claude Code **agent teams**로 Red-Green-Refactor TDD를 실행합니다.
 | 넘겨주기 | 오케스트레이터가 모든 단계를 호출 | 팀원끼리 직접(RED → GREEN → `tdd-refactor` → 다음 태스크의 RED). 리드는 Setup·장애 처리·최종 검수만 |
 | 진행 상태 | `session.md` | 공유 작업 목록(Task 도구) + `session.md` |
 | 격리 | 단계마다 컨텍스트가 새로 시작 | 정의 파일의 지시 — RED는 구현 코드와 다른 팀원의 역할 파일을 읽지 않고, GREEN은 테스트를 쓰지 않음(강제 장치 없음) |
-| 사이클 검증 | 사이클마다 리뷰어 | GREEN이 구현 전에 테스트가 실제로 실패하는지 확인(red check), 리드 검수는 마지막에 한 번 |
+| 사이클 검증 | 사이클마다 리뷰어 | RED가 실패 실행 기록(`red-check.log`)을 남기고, GREEN이 구현 전에 그 기록으로 실패를 확인(red check, 테스트 재실행 없음), 리드 검수는 마지막에 한 번 |
 | 사용자 확인 | 1번 사이클 후, 이후 선택 | 태스크 확정 시 + (정비 항목이 있으면 정비 커밋 여부) + 최종 리뷰 반영 전 |
 | 재개 | 지원 (`session.md`) | 미지원 — 팀원이 복원되지 않음 |
 | 필요 조건 | 없음 | `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, **`devlife` 플러그인 설치**(팀원 정의), Task 도구(필수) |
@@ -78,8 +78,8 @@ Claude Code **agent teams**로 Red-Green-Refactor TDD를 실행합니다.
 ### 사이클 (태스크마다)
 
 ```
-tdd-red ── 실패 테스트 → task.md#red-result, owner를 tdd-green으로
-   └─READ task.md#red-result─▶ tdd-green ── red check(컴파일 + 실제 실패) → 최소 구현 → task.md#green-result, completed
+tdd-red ── 실패 테스트 → 실행 기록 red-check.log → task.md#red-result, owner를 tdd-green으로
+   └─READ task.md#red-result─▶ tdd-green ── red check(RED의 red-check.log 확인) → 최소 구현 → task.md#green-result, completed
                              │  (red check 거절 시 ─READ task.md#gate─▶ tdd-red)
                              └─READ task.md#green-result─▶ tdd-refactor ── 범위 안 리팩터링 → task.md#refactor-result, completed
                                                         └─READ task.md─▶ tdd-red (이 Refactor로 풀린 다음 태스크)

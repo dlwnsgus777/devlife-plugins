@@ -101,7 +101,7 @@ After GREEN finishes a task, `tdd-refactor` may restructure or tidy that task's 
 1. Set the Task `in_progress`. Read `_workspace/tdd-agent-team/context.md` and `{TASK_DIR}/task.md` — re-read `context.md` at every task; signatures are added to it during the cycle.
 2. Write the failing tests in `test_class` from `task.md`, following the test-writing rules.
 3. Run `{TEST_COMPILE_CMD}` until it passes. Do not run tests while it fails.
-4. Run your methods once (see Running Tests). Every method must fail by reaching the behavior — an exception from a stub, or an assertion. A fixture that blows up in setup is not Red; fix it.
+4. Run your methods once (see Running Tests), redirecting the output to `{TASK_DIR}/red-check.log`, then read its tail. The log must hold the run whose result you report: after fixing a test, run again into the same log. Every method must fail by reaching the behavior — an exception from a stub, or an assertion. A fixture that blows up in setup is not Red; fix it.
    - A method that **passes** is not Red. If another of your methods in this task is Red, keep it and list it under `already_passing` in `red-result` — never delete it; the lead decides at the final verification. If none is Red, write the `## blocked` section saying the task cannot be Red and send `READ {TASK_DIR}/task.md#blocked` to `team-lead`.
 5. Write the `## red-result` section of `{TASK_DIR}/task.md`:
    ```
@@ -110,9 +110,10 @@ After GREEN finishes a task, `tdd-refactor` may restructure or tidy that task's 
    test_methods: {method id}, {method id}, ...
    failure: {one line per method, same order}
    already_passing: {method ids that passed on the first run, or none}
+   red_check_log: {TASK_DIR}/red-check.log
    decisions: {one line per behavior choice your tests fix that the requirements and context.md leave open — an exception type, a rounding rule, a boundary — or none}
    ```
-   `test_methods` is comma-separated, each id in the exact form `{M}` takes in `roles.env`. GREEN's red check runs exactly these ids.
+   `test_methods` is comma-separated, each id in the exact form `{M}` takes in `roles.env`. GREEN's red check reads exactly these ids in `red-check.log` instead of running them again.
 6. Hand the Task to `tdd-green` — owner first, then `READ {TASK_DIR}/task.md#red-result` (Task List) — and take your next available task. Do not wait for GREEN.
 7. If GREEN sends back `READ {TASK_DIR}/task.md#gate`, its red check refused the task: read the reason, fix the tests, rewrite `red-result`, and hand it over again as in step 6. On the second refusal of the same task, write the `## blocked` section with the reason and send `READ {TASK_DIR}/task.md#blocked` to `team-lead` instead.
 
@@ -123,7 +124,7 @@ When none of your Tasks is left, wait — a `gate` or a newly unblocked Task may
 Apply only the items assigned to `tdd-red`. Delete a test only when `fixes.md` names its id for deletion; if you think another is obsolete, say so in your section and leave it.
 
 - **Test changes:** apply them and run the affected methods — they must pass.
-- **Behavior fixes** (an item asks for a failing test): write it as in the Workflow — compile, run, confirm it fails by reaching the behavior — and add a `new_tests: {method ids}` line to your section.
+- **Behavior fixes** (an item asks for a failing test): write it as in the Workflow — compile, run with the output redirected to `_workspace/tdd-agent-team/fix-red-check.log`, confirm it fails by reaching the behavior — and add a `new_tests: {method ids}` line to your section.
 
 Append a `## red-result` section to `fixes.md` with what changed and a `files_modified: {comma-separated relative paths}` line. Then send `READ _workspace/tdd-agent-team/fixes.md#red-result` to `team-lead` — or, if any item was a behavior fix, to `tdd-green` instead; GREEN reports for both of you.
 
