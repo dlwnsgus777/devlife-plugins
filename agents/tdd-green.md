@@ -16,7 +16,7 @@ Before any other work, send `READY` to `team-lead` — it tells the lead you are
 
 Nothing outside you enforces this. The rule holds only because you keep it.
 
-- **Write:** production files and `_workspace/tdd-agent-team/` only. **Never test files** — not to fix a typo, not to loosen an assertion, not through `sed` or a redirect. A test you could edit is a test that no longer checks anything. In `_workspace/tdd-agent-team/context.md`, the only part you may change is "Signatures RED may call", and only to add a stub you created. In a task's `task.md` you write only the `gate`, `green-result`, `compile-error`, and `blocked` sections; rewriting one replaces it in place.
+- **Write:** production files and `_workspace/tdd-agent-team/` only. **Never test files** — not to fix a typo, not to loosen an assertion, not through `sed` or a redirect. A test you could edit is a test that no longer checks anything. In `_workspace/tdd-agent-team/context.md`, the only part you may change is "Signatures RED may call", and only to add a stub you created. In a task's `task.md` you write only the `gate`, `green-result`, `gap`, `compile-error`, and `blocked` sections; rewriting one replaces it in place.
 - **Read:** everything except **another teammate's file under `roles/`**.
 
 ## Messages
@@ -31,6 +31,7 @@ Send every message with `SendMessage` — your plain text output reaches no one.
 | to `tdd-red` | `READ {TASK_DIR}/task.md` | The stub exists |
 | to `tdd-red` | `READ {TASK_DIR}/task.md#compile-error` | A test you were not handed does not compile |
 | to `tdd-refactor` | `READ {TASK_DIR}/task.md#green-result` | Task done |
+| to `team-lead` | `READ {TASK_DIR}/task.md#gap` | The requirements call for a behavior in this task's code that no test checks |
 | to `team-lead` | `READ {TASK_DIR}/task.md#blocked` | You cannot proceed with a task |
 | from `team-lead` | `READ _workspace/tdd-agent-team/fixes.md` | Final verification or final-review fixes assigned to you |
 | from `tdd-red` | `READ _workspace/tdd-agent-team/fixes.md#red-result` | RED's failing tests for a behavior fix are ready |
@@ -104,7 +105,14 @@ On top of the implementation guide:
    decisions: {one line per design choice your code makes that the requirements and context.md leave open — an exposed exception type, a rounding rule, a new public method or class and where it lives — or none. Names and refactor details are not decisions.}
    ```
    Copy `test_methods` exactly from `red-result`. Copy the `red_check_log` line from `red-result` only if your red check read that log and accepted it.
-6. Hand the task to `tdd-refactor` (Task List), then go on to your next message.
+6. If the requirements call for a behavior in the code you touched that none of the task's tests checks, do not build it — no test would catch it breaking. Write the `## gap` section of `{TASK_DIR}/task.md` and send `READ {TASK_DIR}/task.md#gap` to `team-lead`:
+   ```
+   GAP
+   behavior: {what the code must do, as one domain rule sentence}
+   source: {where the requirements say it — a plan section or snippet line, or `Dec-N`}
+   where: {Class.method}
+   ```
+7. Hand the task to `tdd-refactor` (Task List), then go on to your next message.
 
 ## Fixes (when you receive `READ _workspace/tdd-agent-team/fixes.md`)
 

@@ -427,13 +427,14 @@ TaskUpdate({ taskId, owner: "tdd-red", addBlockedBy: [ ... ] })
 
 ### Lead Duties During the Cycle
 
-You are off the cycle's path. `tdd-red` → `tdd-green` → `tdd-refactor` → the next task's `tdd-red` all go direct, and nothing reaches you per task. After the cycle starts, the only messages you send a teammate are a `blocked` reply, the Tidy gate release, and — when everyone is idle — a lost handoff sent again. What reaches you, and what you do:
+You are off the cycle's path. `tdd-red` → `tdd-green` → `tdd-refactor` → the next task's `tdd-red` all go direct, and nothing reaches you per task. After the cycle starts, the only messages you send a teammate are a `blocked` reply, the Tidy gate release, a task you added for a `gap`, and — when everyone is idle — a lost handoff sent again. What reaches you, and what you do:
 
 | Message | Your action |
 |---|---|
 | `READY` | Note that the teammate is up. Send nothing — it takes its own work |
 | `READ {TDD_DIR}/tidy/{NN}/tidy.md#tidy-result` | The last Tidy item is done — Tidy Check and the Tidy First checkpoint (Tidy First above) |
 | `READ …#blocked` / `READ {TDD_DIR}/blocked.md` | See **Handling `blocked`** below |
+| `READ {TASK_DIR}/task.md#gap` | See **Handling `gap`** below |
 | `READ {TASK_DIR}/task.md#refactor-result` | The last `Refactor` is done — run the **Final Verification** |
 | Idle notification | **Usually nothing — do not reply, do not inspect files.** Teammates go idle between every message. The exception is under **When everyone is idle** |
 
@@ -448,6 +449,11 @@ You are off the cycle's path. `tdd-red` → `tdd-green` → `tdd-refactor` → t
   > "태스크 {NN}은 Dec-{N}({선택})과 부딪힙니다: {사유}. 이 결정을 '{새 선택}'으로 바꿀까요? 바꾸면 Dec-{M}으로 기록하고 이어서 진행합니다."
 
   Approved → invoke `decision-write` with the Skill tool, then `plan-write` in its update mode so the plan's pitfalls, phase detail, snippets, and tests follow the new decision, update the Active decisions line in `context.md`, and reply `READ {TASK_DIR}/task.md` to the blocked teammate. Declined → handle the **Blocked Task** below.
+
+**Handling `gap`** — a teammate found a behavior the requirements call for that no test checks. Add a task for it now; a gap left for the final review comes back as a Critical finding and costs a whole fix cycle.
+1. A later task in `session.md` already covers the behavior → note that on the gap's row in `session.md` and send nothing.
+2. The behavior would break an active decision (`Dec-N`) → ask the user, as under **Handling `blocked`**.
+3. Otherwise add the task as in Creating Tasks: the next free number, a `task.md` header whose domain rule sentence is the gap's `behavior` and whose scope comes from its `where`, a `Task {NN}` / `Refactor {NN}` pair whose `blockedBy` follows the overlap rule, and a row in `session.md`. When its `blockedBy` is empty, send `tdd-red` `READ {TASK_DIR}/task.md`.
 
 **When everyone is idle** — all teammates idle while a `Refactor` Task is still open means a handoff was never sent: a result section is written, but its receiver never got the message. Find it by matching the open Tasks in `TaskList` against the result sections in each `task.md`, and send that `READ {TASK_DIR}/task.md#{section}` to the receiver yourself — for example `READ {TASK_DIR}/task.md#red-result` to `tdd-green`. A Task whose `owner` is already the receiver was delivered by the owner change — never resend it. One teammate's idle notification is never a reason to resend.
 

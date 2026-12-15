@@ -85,7 +85,7 @@ tdd-red ── 실패 테스트 → 실행 기록 red-check.log → task.md#red-
                                                         └─READ task.md─▶ tdd-red (이 Refactor로 풀린 다음 태스크)
 ```
 
-- **메시지 본문은 `READ <경로>` 또는 `READ <경로>#<섹션>` 한 줄뿐**입니다(예외: 첫 보고 `READY`). 한 태스크의 결과는 모두 그 `task.md`에 섹션(`## red-result`, `## gate`, `## missing-stub`, `## green-result`, `## refactor-result`, `## blocked`)으로 쌓이고, 섹션마다 쓰는 팀원은 한 명입니다
+- **메시지 본문은 `READ <경로>` 또는 `READ <경로>#<섹션>` 한 줄뿐**입니다(예외: 첫 보고 `READY`). 한 태스크의 결과는 모두 그 `task.md`에 섹션(`## red-result`, `## gate`, `## missing-stub`, `## green-result`, `## gap`, `## refactor-result`, `## blocked`)으로 쌓이고, 섹션마다 쓰는 팀원은 한 명입니다
 - **GREEN은 최소 코드만** 쓰고 리팩터링하지 않습니다
 - **`tdd-refactor`는 그 태스크의 범위 안에서만** 프로덕션·테스트를 리팩터링합니다. 클래스마다 책임을 한 문장으로 적고(둘 이상이면 Extract Class), 테스트는 단언·입력·테스트 수를 바꾸지 않습니다. 범위 밖에서 보인 리팩터링 거리는 고치지 않고 `deferred`에 남겨 최종 리뷰로 넘깁니다
 - **리팩터 안전망은 리팩터 후 한 번** — 그 태스크의 `test_methods`와 `regression:` 줄만 돌립니다. 실패하면 전부 되돌려 다시 돌리고, 통과하면 한 변경씩 다시 적용해 원인을 찾습니다. 되돌려도 실패하면 원래 깨진 테스트이므로 `blocked.md`로 리드에게 알리고 기다립니다. 태스크를 합친 실행은 최종 검수에서 한 번입니다
@@ -94,9 +94,10 @@ tdd-red ── 실패 테스트 → 실행 기록 red-check.log → task.md#red-
 
 ### 사이클 중 리드
 
-리드가 팀원에게 보내는 메시지는 세 가지뿐입니다: `blocked` 회신, `Tidy gate` 해제, 전원 idle일 때 빠진 넘겨주기를 받는 쪽에 직접 재전송(써 놓은 결과 섹션의 `READ {경로}#{섹션}`). owner가 이미 받는 쪽인 Task는 owner 변경 알림으로 전달된 것이라 다시 보내지 않고, 팀원 한 명의 idle 알림만으로는 다시 보내지 않습니다.
+리드가 팀원에게 보내는 메시지는 네 가지뿐입니다: `blocked` 회신, `Tidy gate` 해제, `gap`으로 추가한 태스크, 전원 idle일 때 빠진 넘겨주기를 받는 쪽에 직접 재전송(써 놓은 결과 섹션의 `READ {경로}#{섹션}`). owner가 이미 받는 쪽인 Task는 owner 변경 알림으로 전달된 것이라 다시 보내지 않고, 팀원 한 명의 idle 알림만으로는 다시 보내지 않습니다.
 
 - **`blocked`** (`task.md#blocked`, `tidy.md#blocked`, 세션 전체는 `blocked.md`) — 빠진 사실이면 `context.md`나 역할 파일을 보충하고 회신. 범위 밖 파일이 필요하면 범위·`blockedBy`를 갱신하거나 사용자에게. 리팩터 전부터 깨진 테스트면 사용자에게 알립니다. red check가 두 번 거절됐거나 설계 문제면 **막힌 태스크** 처리 후 사용자에게 묻습니다
+- **`gap`** (`task.md#gap`) — GREEN이나 `tdd-refactor`가 요구사항에는 있는데 어떤 테스트도 확인하지 않는 동작을 찾으면, 구현하지 않고 리드에게 보냅니다. 리드는 최종 리뷰로 미루지 않고 그 동작으로 태스크를 바로 추가합니다. 뒤 태스크가 이미 다루면 `session.md`에만 적고, Dec를 깨야 하면 사용자에게 묻습니다
 - **결정과 부딪힌 `blocked`** — `context.md`의 Active decisions에 있는 Dec를 깨야 하면 리드는 스스로 풀지 않고 사용자에게 대체 결정 초안과 함께 묻습니다. 승인되면 `decision-write`로 기록하고 그 팀원에게 다시 `READ`를 보냅니다
 - **막힌 태스크는 세션을 멈추지 않습니다** — 그 `Task`를 `completed`(`blocked`), `Refactor`를 `completed`(`skipped`)로 바꿔 뒤 작업을 풀고, 사용자 판단 뒤 새 Task 쌍으로 다시 진행합니다
 - idle 알림에는 보통 반응하지 않습니다
