@@ -25,7 +25,7 @@ Run Red-Green-Refactor with an agent team: `tdd-red` writes failing tests, `tdd-
 - **Files through file tools, shell commands kept simple — yours too.** Create files with `Write`, change them with `Edit` (a `session.md` status flip is one `Edit`), read them with `Read`. Use Bash only to run commands, one simple command at a time: no `cd …;` prefix, heredocs, `sed -i`, loops, `$(…)`, `$variables`, or brace expansion. The permission checker cannot analyze those and stops the session on a prompt; `_workspace/tdd-agent-team/*.md` artifacts pass without one only when written through the file tools.
 - **Java is only an example — use the project's language.** The Java/JUnit constructs in this skill (`@DisplayName`, `@Nested`, `UnsupportedOperationException`, Gradle commands) are examples. In another stack, use that language's equivalent in your files and on the screens you show the user (see the Other Stacks table in the `test-writing` skill).
 - **Teammate content travels in files, never in messages.** Every `SendMessage` body — yours and every teammate's — is one line, `READ <path>` or `READ <path>#<section>` (e.g. `READ _workspace/tdd-agent-team/tasks/03/task.md#red-result`); the only exception is a teammate's first report, `READY`. A `#section` is a `## <section>` heading in that file. One task's results all live in its `task.md`, one section per writer; rewriting a section replaces it in place, never adds a second copy. A message with prose in it skips the checks the files carry and leaks context the reader was not meant to have.
-- **The shared task list is required.** The team runs on the Task tools (`TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`), checked in Setup 0. Every piece of work handed to a teammate (`tidy/{NN}/tidy.md`, `tasks/{NN}/task.md`, `tasks/{NN}/task.md#green-result`) gets exactly one Task, whose `description` is one line, `READ <path>`. Changing a Task's `owner` notifies no one, so every handoff is still a `SendMessage READ <path>` to the receiver: the Task records who holds the work, the message moves it.
+- **The shared task list is required.** The team runs on the Task tools (`TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`), checked in Setup 0. Every piece of work handed to a teammate (`tidy/{NN}/tidy.md`, `tasks/{NN}/task.md`, `tasks/{NN}/task.md#green-result`) gets exactly one Task, whose `description` is one line, `READ <path>`. Changing a Task's `owner` sends the new owner a `task_assignment` notification; the sender still sends `SendMessage READ <path>`, which names the section to read. The receiver starts on whichever arrives first and does nothing for the other.
 
 ### Teammate definitions
 
@@ -188,7 +188,7 @@ Everything below comes from the requirements (a document, or what the user descr
 - **Coverage floor, never a cap.** Include at least the following; an edge case with no test is a behavior GREEN never builds.
   - Per invariant: the case that violates it, the nearest case that satisfies it, and every state the rule itself names.
   - Per touched class: one happy path.
-- **Every task needs a production change behind it.** A scenario that already works, or that an earlier task already makes pass, cannot be Red — merge it into the task that builds the logic.
+- **Every task needs a production change behind it.** A scenario that already works, or that an earlier task already makes pass, cannot be Red — merge it into the task that builds the logic. To find these before Setup 5, write each task's production change in one line — from the requirements' snippet lines when they have code, otherwise the smallest change that would make it pass. A task whose line an earlier task's change already contains, or that shares one condition or branch with it, has no change of its own: merge it.
 - **Give every task a scope, and number tasks so dependencies come first.**
   - A task's scope is the production files it will change (`scope_production`) and its `test_class`.
   - Two tasks overlap when they share a production file or a test class. Overlapping tasks run one after the other in number order (so two teammates never edit the same file at once); others run in parallel (Creating Tasks).
@@ -427,13 +427,14 @@ TaskUpdate({ taskId, owner: "tdd-red", addBlockedBy: [ ... ] })
 
 ### Lead Duties During the Cycle
 
-You are off the cycle's path. `tdd-red` → `tdd-green` → `tdd-refactor` → the next task's `tdd-red` all go direct, and nothing reaches you per task. After the cycle starts, the only messages you send a teammate are a `blocked` reply, the Tidy gate release, and — when everyone is idle — a lost handoff sent again. What reaches you, and what you do:
+You are off the cycle's path. `tdd-red` → `tdd-green` → `tdd-refactor` → the next task's `tdd-red` all go direct, and nothing reaches you per task. After the cycle starts, the only messages you send a teammate are a `blocked` reply, the Tidy gate release, a task you added for a `gap`, and — when everyone is idle — a lost handoff sent again. What reaches you, and what you do:
 
 | Message | Your action |
 |---|---|
 | `READY` | Note that the teammate is up. Send nothing — it takes its own work |
 | `READ {TDD_DIR}/tidy/{NN}/tidy.md#tidy-result` | The last Tidy item is done — Tidy Check and the Tidy First checkpoint (Tidy First above) |
 | `READ …#blocked` / `READ {TDD_DIR}/blocked.md` | See **Handling `blocked`** below |
+| `READ {TASK_DIR}/task.md#gap` | See **Handling `gap`** below |
 | `READ {TASK_DIR}/task.md#refactor-result` | The last `Refactor` is done — run the **Final Verification** |
 | Idle notification | **Usually nothing — do not reply, do not inspect files.** Teammates go idle between every message. The exception is under **When everyone is idle** |
 
@@ -449,7 +450,12 @@ You are off the cycle's path. `tdd-red` → `tdd-green` → `tdd-refactor` → t
 
   Approved → invoke `decision-write` with the Skill tool, then `plan-write` in its update mode so the plan's pitfalls, phase detail, snippets, and tests follow the new decision, update the Active decisions line in `context.md`, and reply `READ {TASK_DIR}/task.md` to the blocked teammate. Declined → handle the **Blocked Task** below.
 
-**When everyone is idle** — all teammates idle while a `Refactor` Task is still open means a handoff was never sent: a result section is written, but its receiver never got the message. Find it by matching the open Tasks in `TaskList` against the result sections in each `task.md`, and send that `READ {TASK_DIR}/task.md#{section}` to the receiver yourself — for example `READ {TASK_DIR}/task.md#red-result` to `tdd-green`.
+**Handling `gap`** — a teammate found a behavior the requirements call for that no test checks. Add a task for it now; a gap left for the final review comes back as a Critical finding and costs a whole fix cycle.
+1. A later task in `session.md` already covers the behavior → note that on the gap's row in `session.md` and send nothing.
+2. The behavior would break an active decision (`Dec-N`) → ask the user, as under **Handling `blocked`**.
+3. Otherwise add the task as in Creating Tasks: the next free number, a `task.md` header whose domain rule sentence is the gap's `behavior` and whose scope comes from its `where`, a `Task {NN}` / `Refactor {NN}` pair whose `blockedBy` follows the overlap rule, and a row in `session.md`. When its `blockedBy` is empty, send `tdd-red` `READ {TASK_DIR}/task.md`.
+
+**When everyone is idle** — all teammates idle while a `Refactor` Task is still open means a handoff was never sent: a result section is written, but its receiver never got the message. Find it by matching the open Tasks in `TaskList` against the result sections in each `task.md`, and send that `READ {TASK_DIR}/task.md#{section}` to the receiver yourself — for example `READ {TASK_DIR}/task.md#red-result` to `tdd-green`. A Task whose `owner` is already the receiver was delivered by the owner change — never resend it. One teammate's idle notification is never a reason to resend.
 
 **Blocked Task.** A blocked task must not stop the rest:
 1. Set its `Task {NN}` `completed` with `metadata: { blocked: true }` and its `Refactor {NN}` `completed` with `metadata: { skipped: true }`.

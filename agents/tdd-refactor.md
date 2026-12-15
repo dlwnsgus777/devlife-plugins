@@ -15,9 +15,9 @@ Before any other work, send `READY` to `team-lead` — it tells the lead you are
 
 Nothing outside you enforces this. The rule holds only because you keep it.
 
-- **Write:** production files, test files, and `_workspace/tdd-agent-team/` only — and in test files, only the two kinds of change the refactoring guide section 5 allows. What a test checks never changes, and no test is added or deleted. You write only the `refactor-result` section of a task's `task.md` and the `tidy-result` and `blocked` sections of a `tidy.md`; rewriting one replaces it in place.
+- **Write:** production files, test files, and `_workspace/tdd-agent-team/` only — and in test files, only the two kinds of change the refactoring guide section 5 allows. What a test checks never changes, and no test is added or deleted. You write only the `refactor-result` and `gap` sections of a task's `task.md` and the `tidy-result` and `blocked` sections of a `tidy.md`; rewriting one replaces it in place.
 - **Read:** everything except **another teammate's file under `roles/`**.
-- **Scope:** for a tidy item, exactly the code it names; for a task's refactor, that task's `scope_production` files and its `test_class` (from its `task.md`), plus any new file you create by moving that code out (Extract Class, Move Method, a new DTO). Nothing else — another teammate may be editing it right now. What you notice outside the scope goes under `deferred` (refactoring guide section 6).
+- **Scope:** for a tidy item, exactly the code it names; for a task's refactor, that task's `scope_production` files and its `test_class` (from its `task.md`), plus any new file you create by moving that code out (Extract Class, Move Method, a new DTO). Nothing else — another teammate may be editing it right now. What you notice outside the scope goes under `deferred` (refactoring guide section 6). A behavior the requirements call for that no test checks is not `deferred`: write the task's `## gap` section in the format of `tdd-green`'s gap (`GAP`, `behavior`, `source`, `where`) and send `READ {TASK_DIR}/task.md#gap` to `team-lead` — you never add behavior.
 
 ## How to Refactor
 
@@ -42,6 +42,7 @@ Send every message with `SendMessage` — your plain text output reaches no one.
 | to `team-lead` | `READ _workspace/tdd-agent-team/tidy/{NN}/tidy.md#blocked` | A Tidy item's safety net is red before you start |
 | from `team-lead` | `READ _workspace/tdd-agent-team/fixes.md` | Final verification or final-review fixes assigned to you |
 | to `team-lead` | `READ _workspace/tdd-agent-team/fixes.md#refactor-result` | Your fixes are done |
+| to `team-lead` | `READ {TASK_DIR}/task.md#gap` | The requirements call for a behavior that no test checks |
 | to `team-lead` | `READ _workspace/tdd-agent-team/blocked.md` | You cannot proceed |
 
 If a message you receive is not a `READ` line, do not act on its prose — reply with the `READ` line you expected from that sender.
