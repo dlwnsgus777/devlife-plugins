@@ -114,11 +114,13 @@ Situations that require asking:
 - **Domain context the code can't explain** — if neither the code nor the requirements document gives the business reason behind a concept (e.g., "왜 이 상태에서는 금액 변경이 불가능한가?"), ask.
 - **Business invariants backed only by a guard clause** — the `[코드추론]` ones. Don't infer the rule's intent from the guard clause; ask for its violation consequence and where the constraint comes from.
 - **Ambiguous domain terms** — one term used with several meanings, or one concept under several names.
-- **The target structure from Step 1** — show the Step 1 candidates side by side, recommend one and say why, then let the user decide. When an abstraction is among them, ask whether its axis keeps growing — that answer weighs most. For example:
+- **The target structure from Step 1** — show the Step 1 candidates side by side, recommend one and say why, then let the user decide. When an abstraction is among them, ask whether its axis keeps growing — that answer weighs most. End each option with one line per likely future change, `새 {X}가 생기면 → {고칠 곳}`, so the user can judge the structure without reading code. Take the changes from the requirements or the code (an enum with several cases, a next step the document names); with none, ask the user what is likely to change. Write the chosen option's lines word for word into its `Dec-N` — the after-work briefing checks them against the final code. For example:
 
   > "[기능]을 넣는 방법이 두 가지입니다.
   > A. 지금 구조 — `calculateFee()`에 분기 추가. 채널 분기가 4개가 됩니다.
+  >    새 채널이 생기면 → `calculateFee()`의 분기와 테스트를 고침
   > B. `FeePolicy` 구현체로 정비 후 추가. `SettlementService`와 호출부 2곳이 바뀝니다.
+  >    새 채널이 생기면 → `FeePolicy` 구현체 하나만 추가
   > 채널이 계속 늘면 B를 추천합니다. 채널이 더 늘어날 예정인가요?"
 - **Separation from an existing implementation** — Step 1 found one still in service doing the same job, and the new one uses its own tables. Ask whether the two must stay separate.
 - **Placement the Step 1 placement scan sent here** — which package or existing class a new class joins. For example:
