@@ -48,7 +48,7 @@ The approved before-work briefing is the baseline for 계획과 다른 것 in th
    - Change: `git merge-base HEAD <target>` (target: the branch the work goes to, else `origin/HEAD`), then `git log --oneline <base>..HEAD`, `git diff --stat <base>..HEAD`, and uncommitted changes.
    - Evidence: the `verify` report of this session, and the commands and outputs that ran.
    - Where the work ended: commit, PR URL, merged branches, deploy result.
-2. **Write** the six sections in the template's order. In 계획과 다른 것, every item the agent decided alone gets its reason, and `Dec-N: <one-line content>` when `decisions.md` holds it. 결정 lists everything the user must choose: what to ship, fix, or drop, each choice the agent made alone that needs the user's approval, and open questions.
+2. **Write** the six sections in the template's order. In 계획과 다른 것, every item the agent decided alone gets its reason, and `Dec-N: <one-line content>` when `decisions.md` holds it. When a structure decision in `decisions.md` has `새 {X}가 생기면 → {고칠 곳}` lines, check each against the final code: one that no longer holds goes here with the reason. 결정 lists everything the user must choose: what to ship, fix, or drop, each choice the agent made alone that needs the user's approval, and open questions.
 3. **Record** (create each file on first use):
    - Each item left unfinished: append to `~/.claude/devlife/IMPOSSIBLE.md` the date, repo, task, the instruction given, and the check that failed.
    - One line to `~/.claude/devlife/runs.md`: `YYYY-MM-DD | <repo> | <branch> | 개입 <N> | verify 실패 <N> | <one-line note>`. 개입 counts the user's messages after the work started that corrected or redirected it; approvals do not count.

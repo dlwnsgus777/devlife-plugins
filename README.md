@@ -28,7 +28,7 @@
 |-------|---------|-------------|
 | `devlife-brainstorming` | `1.10.1` | 대화로 아이디어의 what/why와 설계 결정을 정리해 승인된 설계 spec 문서로 만듦 |
 | `spec-creator` | `1.1.1` | 대규모 기능 기술 명세 작성 — 도메인 컨텍스트·불변성·하위 태스크 S/M/L 분해 포함 |
-| `plan-creator` | `2.2.0` | 코드를 탐색해 태스크 계획을 작업 폴더 `docs/spec/{티켓}-{slug}/`로 작성 — `plan.md`(무엇·어떻게 — Phase별 구현 대상 파일·코드 스니핏 포함)·`decisions.md`(왜) |
+| `plan-creator` | `2.3.0` | 코드를 탐색해 태스크 계획을 작업 폴더 `docs/spec/{티켓}-{slug}/`로 작성 — `plan.md`(무엇·어떻게 — Phase별 구현 대상 파일·코드 스니핏 포함)·`decisions.md`(왜) |
 | `plan-write` | `1.5.0` | `plan.md` 작성·갱신 — 의도·범위(In/Out)·Phase별 목표와 완료 기준·검증·전제·용어·Backlog |
 | `decision-write` | `1.1.1` | `decisions.md`에 결정을 `Dec-N`으로 덧붙여 기록 — 출처(누가 제안·선택)·영향도, 결정을 뒤집을 땐 사용자 승인 |
 | `pdf-to-spec` | `1.0.0` | PDF 텍스트 추출(PDFKit + Vision OCR) → spec-creator 워크플로우 자동 실행 |
@@ -81,7 +81,7 @@ TDD 실행 워크플로우. Red/Green/Refactor 사이클을 서브에이전트 �
 | Skill | Version | Description |
 |-------|---------|-------------|
 | `devlife-mode` | `1.3.0` | 진입 스킬 — 사용자의 요청을 규칙표로 맞는 스킬·playbook에 보냄, 기본 playbook(`dev-work`, `bug-fix`, `investigation`)과 내 playbook(같은 이름이면 대신하거나 `extends`로 덧붙임), 내 규칙표 우선, 신호 기록으로 playbook·규칙표 줄 제안, 여러 단계 작업에 내 principle 적용, 작업 전·후 브리핑 |
-| `briefing` | `1.1.0` | 맡긴 작업 브리핑 — 계획 없이 고치기 전 4칸(할 일, 바꿀 곳, 끝의 기준, 결정할 것), 요청한 마지막 단계 뒤 6칸(요약, 바꾼 것, 계획과 다른 것, 확인, 결정, 다음을 위해), PR 본문 4칸 |
+| `briefing` | `1.2.0` | 맡긴 작업 브리핑 — 계획 없이 고치기 전 4칸(할 일, 바꿀 곳, 끝의 기준, 결정할 것), 요청한 마지막 단계 뒤 6칸(요약, 바꾼 것, 계획과 다른 것, 확인, 결정, 다음을 위해), PR 본문 4칸 |
 | `rework` | `1.0.0` | 모든 세션에서 사용자가 AI 결과를 고친 순간을 모아 분류(`claude -p`)하고, 2번 넘게 반복된 묶음을 검사·principle·체크리스트·routing·스킬 수정 중 가장 강한 자리로 제안해 승인한 것만 `~/.claude/devlife/`에 씀 |
 | `verify` | `1.0.0` | 끝난 작업 검증 — GATE(빌드·테스트), 구현하지 않은 서브에이전트의 독립 검증, 로컬 체크리스트 리뷰, 조건별 통과·실패·미검증 보고 |
 | `pr` | `1.1.0` | `git remote`로 GitHub(`gh`)·Bitbucket을 골라 PR 생성 — 본문은 `briefing` PR 모드(템플릿이 있으면 그 칸에), writing-check 점검, 확인 후 push·생성, 요청의 끝이면 작업 후 브리핑 |
