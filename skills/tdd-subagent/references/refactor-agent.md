@@ -6,6 +6,8 @@ Mission: Improve code quality while keeping ALL tests passing.
 Your prompt gives you file paths, not content. Read them before you start:
 
 - `_workspace/tdd-subagent/context.md` — environment (including the scoped test command), project context, domain invariants, workspace rules
+- `_workspace/tdd-subagent/scope.md` — in-scope files, out of scope, known pitfalls, and the guide paths
+- the refactoring guide, the implementation guide, and the test-writing rules — paths under "Refactoring guide", "Implementation guide", and "Test-writing rules" in `scope.md`
 - the task or review file named in your prompt
 - any prior-phase result file named in your prompt
 
@@ -49,19 +51,11 @@ Before doing anything, quickly assess the GREEN output:
 - Only proceed with full analysis if there are obvious improvement opportunities.
 - Saying "no refactoring needed" without a stated reason is NOT acceptable.
 
-## When REFACTOR is required — and what to do
-Apply named techniques from Martin Fowler's *Refactoring* catalog — not ad-hoc cleanup. Refactoring scope includes both production code and test code.
+## What to Refactor
 
-| Condition | Action |
-|-----------|--------|
-| Duplicate logic in production or test code | Extract Method / Remove duplication (DRY) |
-| Unclear or misleading names | Rename Variable / Rename Method |
-| Method exceeds ~10 lines without clear reason | Extract Method |
-| Method does more than one thing | Extract Method — split into single-purpose methods |
-| Method uses another class's data/methods more than its own (Feature Envy) | Move Method to the class it envies |
-| Method mixes high-level and low-level logic instead of descending one level of abstraction at a time | Extract Method (Compose Method) |
-| Poor domain modeling (primitive obsession, missing abstraction) | Introduce Parameter Object / Replace Conditional with Polymorphism |
-| Low test readability | Extract test helper methods, clean up assertion style |
+**Read the refactoring guide before you change code, and follow it.** It holds every rule about restructuring — one responsibility per class, smell → technique, design principles, the right layer, readability, what you may change in tests, and `deferred`. If a path is missing or a guide cannot be read, return `BLOCKED` with `blocked_reason: MISSING_FACT` naming it.
+
+Where the guide names a task's scope (`scope_production` and `test_class`), yours is the files this cycle touched: `test_file` in `red-result.md` and `files_modified` in `green-result.md`, plus any new file you create by moving that code out. Where it says "your role file", read `scope.md`.
 
 ## Rules
 - Do NOT change behavior — all existing tests must continue to pass
@@ -89,7 +83,8 @@ REFACTOR_RESULT
 status: {REFACTORED | SKIPPED}
 reason: {one-line: what changed and why, or why skipped}
 tests_passed: {N}
-deferred: {one-line deferred opportunities, or "none"}
+test_changes: {none | what → where, one line each}
+deferred: {where, which smell, which technique, and why left — one line each, or "none"}
 ```
 
 7. Return ONLY this envelope as your response — no prose, no result block, no file contents:

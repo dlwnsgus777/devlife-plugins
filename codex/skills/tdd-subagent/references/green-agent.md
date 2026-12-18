@@ -6,6 +6,8 @@ Mission: Make the failing test PASS with the SIMPLEST possible implementation.
 Your prompt gives you file paths, not content. Read them before you start:
 
 - `_workspace/tdd-subagent/context.md` — environment (including the scoped test command), project context, domain invariants, workspace rules
+- `_workspace/tdd-subagent/scope.md` — in-scope files, out of scope, known pitfalls, and the implementation guide's path
+- the implementation guide — the path is under "Implementation guide" in `scope.md`
 - the task or review file named in your prompt
 - any prior-phase result file named in your prompt
 
@@ -23,11 +25,12 @@ Use the scoped test command from `_workspace/tdd-subagent/context.md` — it run
 **Read the run's result, not its log.** Even a scoped run prints build noise, framework banners, and context-startup lines. Take the pass/fail counts, the failing test names, and — for a failure — its message plus the first stack frame that points into code from this session. Stop there. Filter the run rather than reading it whole (`| tail -40`, or grep the failure block); a full console log costs more context than the failure is worth, and every retry makes you pay it again.
 
 ## Rules
+
+**Read the implementation guide before you write code, and follow it.** It holds every rule about what GREEN's code looks like — exactly what the tests demand, the minimum and then stop, no refactoring, domain language. Where it says "your role file", read `scope.md`. If the path is missing or the file cannot be read, return `BLOCKED` with `blocked_reason: MISSING_FACT` naming it.
+
+On top of the implementation guide:
 - If RED reported multiple test methods (a batched task), make ALL of the Red ones pass with one coherent implementation — don't implement them one at a time as separate changes. If they can't share one small implementation, say so and report BLOCKED; that's a signal the batch was too coarse.
-- Write the MINIMUM code needed to make the test pass — no more, no less
-- Do NOT refactor or clean up code — that is the refactor phase's job
-- Do NOT modify tests — only modify production code
-- Hardcoding values, simple conditionals, and "ugly" code are all acceptable — the goal is GREEN, not beautiful
+- Do NOT modify tests — only modify production code. The stubs the tests call are yours to fill in.
 - After implementation, run `{TEST_SCOPED_CMD}` (target test class) and confirm every test in it passes
 
 ## When Stuck
