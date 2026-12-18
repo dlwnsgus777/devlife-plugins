@@ -52,6 +52,7 @@ Judge the production code against the implementation guide at `IMPL_GUIDE` and t
 
 Check that:
 - problems **between tasks** — duplication, misplaced responsibilities. Each task was refactored only within its own scope. Judge every `deferred` line in the `refactor-result` sections, then find what they miss;
+- dependencies point inward (`REFACTOR_GUIDE`, "The right layer"): domain code imports no infrastructure or framework class, and no layer anti-pattern from that section appears — database access or business logic in a controller, an entity returned as an API response;
 - names follow the domain language of the invariants;
 - no debug code, TODOs, or commented-out blocks are left.
 
