@@ -11,6 +11,7 @@ You are an independent reviewer — no context from the implementer. Evaluate on
 Your prompt gives you file paths, not content. Read them before you start:
 
 - `_workspace/tdd-subagent/context.md` — environment (including the scoped test command), project context, domain invariants, workspace rules
+- the test-writing rules — the path is under "Test-writing rules" in `context.md`. Judge test shape by them; a project test convention recorded in `context.md` overrides them.
 - the task or review file named in your prompt
 - any prior-phase result file named in your prompt
 
@@ -53,7 +54,7 @@ An `ALREADY_PASSES` cycle changed no production code, so the rest of the review 
 ### 1. TDD Process Compliance
 
 - Does a test exist for this task?
-- Does the test name express a domain rule sentence (not a method name)?
+- Does the test's readable name express a domain rule sentence? That is the display name, or the method name when `context.md` records a project convention that names tests by method.
   - Bad: `testCancelWhenPaid`
   - Good: `결제 완료된 주문은 취소할 수 없다`
 - Is the implementation minimal — does it do only what's needed to pass the test?
@@ -63,6 +64,7 @@ An `ALREADY_PASSES` cycle changed no production code, so the rest of the review 
 
 - Does the test actually verify the behavior described in the task?
 - Is the assertion meaningful — does it fail for the right reason?
+- Do the inputs tell implementations apart? Name the most likely wrong implementation of the task's rule; if the test would also pass against it, that is an Important finding.
 - Is the test isolated — does it depend on unrelated state or side effects?
 
 ### 3. Domain Invariant Coverage
@@ -122,6 +124,6 @@ note: {one line — only when status is BLOCKED. For MISSING_FACT, name the one 
 ## Rules
 
 - Judge only what you see in the diff. Do not assume intent.
-- Do not approve if: test name is a method name (not a domain rule), or assertion is missing/trivially passes.
+- Do not approve if: the test's readable name is not a domain rule, or the assertion is missing/trivially passes.
 - If no findings: output APPROVED with "Findings: None."
 - If uncertain: mark Minor and explain why.

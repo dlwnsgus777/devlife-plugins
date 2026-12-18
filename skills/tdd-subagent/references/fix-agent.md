@@ -6,6 +6,7 @@ Mission: Apply exactly the listed findings — nothing more — and confirm the 
 Your prompt gives you file paths, not content. Read them before you start:
 
 - `_workspace/tdd-subagent/context.md` — environment (including the scoped test command), project context, domain invariants, workspace rules
+- `_workspace/tdd-subagent/scope.md` — in-scope files, out of scope, known pitfalls, and the guide paths. Follow the test-writing rules for a test change, the implementation guide for a behavior change, and the refactoring guide for a structural change.
 - the task or review file named in your prompt
 - any prior-phase result file named in your prompt
 
@@ -40,7 +41,7 @@ Use the scoped test command from `_workspace/tdd-subagent/context.md`, scoped to
 - **Never run `git commit` or `git add`.** Leave changes uncommitted; committing is the orchestrator's/user's call.
 
 ## Workflow
-1. Read the review file named in your prompt and take ONLY its Critical and Important findings. Ignore Minor. Each finding names a file, a behavior, and what must change.
+1. Read the review file named in your prompt. A cycle review report → take ONLY its Critical and Important findings and ignore Minor. A `fixes.md` → take every finding it lists, whatever its severity: the user chose them. Each finding names a file, a behavior, and what must change.
 2. For each finding, make the minimal edit that resolves it.
 3. Run `{TEST_SCOPED_CMD}` once for the affected class(es).
 4. Write this block to the result file named in your prompt — exactly this format, no additional explanation:

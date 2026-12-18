@@ -42,6 +42,8 @@ devlife-plugins/
 3. `codex/skills/{skill-name}/SKILL.md` 동기화 — Codex 호환 버전
 4. `README.md` 업데이트 — 해당 플러그인 그룹 Skills 테이블
 
+`test-writing/SKILL.md`, `tdd-agent-team/references/implementation.md`·`refactoring.md`를 고치면 `codex/skills/tdd-subagent/references/`의 복사본도 맞춥니다.
+
 ### 스킬 삭제 시
 
 - `skills/`, `codex/skills/`, `docs/` 세 곳 모두에서 제거

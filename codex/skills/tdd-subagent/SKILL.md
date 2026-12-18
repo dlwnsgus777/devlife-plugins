@@ -47,8 +47,8 @@ If it exists, read it and ask:
 
 > "이전 TDD 세션 기록이 있습니다: {완료}/{전체} 태스크 완료, 마지막 단계 {last_phase}. 이어서 진행할까요, 새로 시작할까요?"
 
-- **이어서** → adopt `_workspace/tdd-subagent/context.md` and `_workspace/tdd-subagent/session.md` as-is. Skip Setup steps 2–6 entirely; they have already run. Resume from the first row whose `status` is not `DONE`, at the phase after its `last_phase`, and restore `feedback_mode`, `consecutive_needs_fix`, `fix_rounds_this_cycle`, and `fix_rounds_total` from the file. Restoring those counters is the point of resuming: starting them at zero re-runs a fix round the previous session already spent. If `feedback_mode` reads `unset`, the cadence question was never asked — gate the cycle you resume into and ask it after that cycle's reviewer verdict, exactly as cycle 1 would.
-- **새로 시작** → archive the old session **inside** the excluded tree, not beside it: create `_workspace/tdd-subagent/archive-{YYYYMMDD-HHMMSS}/` and move everything currently in `_workspace/tdd-subagent/` into it, leaving any earlier `archive-*` directories where they are. `_workspace/tdd-subagent/` itself stays, holding nothing but its archives, and Setup steps 5–6 write the new session's `context.md` and `session.md` into it. Then run Setup normally. Never delete an archive — it is the previous session's debugging record. A sibling `_workspace/tdd-subagent.{YYYYMMDD-HHMMSS}` would escape the `_workspace/tdd-subagent/` exclude entry and leave untracked clutter in the user's repo; archiving inside keeps one exclude entry covering everything this skill ever writes.
+- **이어서** → adopt `_workspace/tdd-subagent/context.md`, `scope.md`, and `session.md` as-is. Skip Setup steps 2–7 entirely; they have already run. Resume from the first row whose `status` is not `DONE`, at the phase after its `last_phase`, and restore `feedback_mode`, `commit_per_task`, `consecutive_needs_fix`, `fix_rounds_this_cycle`, and `fix_rounds_total` from the file. Restoring those counters is the point of resuming: starting them at zero re-runs a fix round the previous session already spent. If `feedback_mode` reads `unset`, the cadence question was never asked — gate the cycle you resume into and ask it after that cycle's reviewer verdict, exactly as cycle 1 would.
+- **새로 시작** → archive the old session **inside** the excluded tree, not beside it: create `_workspace/tdd-subagent/archive-{YYYYMMDD-HHMMSS}/` and move everything currently in `_workspace/tdd-subagent/` into it, leaving any earlier `archive-*` directories where they are. `_workspace/tdd-subagent/` itself stays, holding nothing but its archives, and Setup steps 5–6 write the new session's `context.md`, `scope.md`, and `session.md` into it. Then run Setup normally. Never delete an archive — it is the previous session's debugging record. A sibling `_workspace/tdd-subagent.{YYYYMMDD-HHMMSS}` would escape the `_workspace/tdd-subagent/` exclude entry and leave untracked clutter in the user's repo; archiving inside keeps one exclude entry covering everything this skill ever writes.
 
 If it does not exist, continue to step 1.
 
@@ -191,18 +191,24 @@ TDD 태스크 목록
   └─────┴─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+**Per-task commits.** In a git repository, ask this together with the confirmation:
+
+> "태스크마다 사이클이 끝나면 커밋할까요? (테스트·구현·리팩터링을 태스크당 커밋 하나로) / 커밋하지 않고 진행할까요?"
+
+Record the answer as `commit_per_task` in `session.md` (Setup 6): `yes` or `no`. Not a git repository → `no`, without asking.
+
 ### 5. Write the Session Context File
 
 Before the first cycle, explore the feature area **one time** and write `{TDD_DIR}/context.md`. **Write only what you verified in this session.** Dump the schema you are about to describe, open the class whose signature you are about to quote, and check that a bean exists before telling an agent to inject it — a fact you recalled instead of confirming is the most expensive line in this file, because a wrong or partial one is discovered later by an agent that cannot cheaply correct it. Every phase agent reads this file instead of re-scanning the codebase, and instead of receiving the same blocks inline on every dispatch.
 
-The file has four sections, in this order:
+The file has four sections, in this order. RED reads it too, so it holds nothing about what GREEN builds against — that goes in `scope.md` below.
 
 ```
 # TDD Session Context
 
 ## Environment
 - Project root: {PROJECT_ROOT}
-- Source directory: {SOURCE_DIR}
+- Source directory: {SOURCE_DIR} — RED never reads these
 - Test directory: {TEST_DIR}
 - Scoped test command: {TEST_SCOPED_CMD}
 - Test compile command: {TEST_COMPILE_CMD}
@@ -210,13 +216,11 @@ The file has four sections, in this order:
 
 ## Project Context (captured once — do NOT re-explore the codebase)
 - Package / directory layout: {where the feature's source & test packages live}
-- Test conventions: {JUnit version, assertion library/style, // arrange·act·assert, @Nested usage}
+- Test-writing rules: {SKILL_DIR}/references/test-writing.md
+- Test conventions: {only what existing tests or project instructions show — JUnit version, assertion style, naming, // arrange·act·assert, @Nested usage; none → "none — follow the test-writing rules"}
 - Fixture pattern: {Fixture builder location & usage, repository.save helper pattern}
-- Relevant existing types: {ClassName → key public method signatures} for classes this feature touches
+- Signatures RED may call: {ClassName → public method signatures, including the stubs from Setup 7}
 - Domain anchors: {aggregate/entity files + invariants that apply here}
-- In-scope files: {actual paths this session may modify — anything else is out of bounds}
-- Out of scope: {what this task deliberately does not change}
-- Known pitfalls — do NOT copy: {defect in existing code} → {what to do instead}
 - Active decisions: {Dec-N — the choice, one line each} — a task that cannot be done without breaking one returns `BLOCKED` with `MISSING_FACT` naming the Dec
 
 ## Domain Invariants
@@ -230,11 +234,29 @@ Invariant IDs (`INV-001`, …) are session bookkeeping — they live in `_worksp
 
 Keep it compact (signatures and paths, not full file bodies). If the feature is brand-new with no nearby code, state "관련 기존 코드 없음" and list only the target package.
 
+When filling it in:
+- **Test conventions** — a project convention overrides the test-writing rules (naming included), so record one only when project instructions state it or at least three existing tests share it. Fewer tests show a habit, not a convention. None → `none`; RED and the reviewers then hold to the test-writing rules.
+- **Signatures RED may call** — RED's only window into production code. List every type, constructor, and method a test will touch with its exact signature; each one missing costs RED a `MISSING_FACT` round trip.
+
+Then write `{TDD_DIR}/scope.md` — what GREEN, REFACTOR, the fix agent, and the reviewers work against. RED never reads it, so it never learns what GREEN builds against:
+
+```
+# TDD Session Scope (RED never reads this file)
+- Implementation guide: {SKILL_DIR}/references/implementation.md
+- Refactoring guide: {SKILL_DIR}/references/refactoring.md
+- Test-writing rules: {SKILL_DIR}/references/test-writing.md
+- In-scope files: {actual paths this session may modify — anything else is out of bounds}
+- Out of scope: {what this task deliberately does not change}
+- Known pitfalls — do NOT copy: {defect in existing code} → {what to do instead}
+```
+
+Write `{SKILL_DIR}` resolved to an absolute path in both files, and read each guide once before writing its path — an agent that cannot read its guide returns `BLOCKED`.
+
 **In-scope files, Out of scope, and Known pitfalls are boundaries, not background.** Every phase agent runs in its own context and infers conventions from whatever code it reads, which is exactly how a known defect gets reproduced and how an edit lands in a file nobody meant to touch. Source them from the requirements — the files to change, what is left out, and the defects not to copy, whatever the document calls those parts. Active decisions come from the `decisions.md` that comes with the plan — the entries without a `[SUPERSEDED by Dec-M]` marker; none → `해당 없음`. If the requirements name no pitfalls, spend one pass on the reference implementation the feature imitates before the first cycle; a defect found in cycle 3 has already been copied twice.
 
 A pitfall entry without its `→ what to do instead` half is worse than omitting it — the agent knows to avoid something and invents its own replacement. If a section has nothing, write `해당 없음` rather than dropping the line, so a later reader can tell it was considered.
 
-Never inline these sections into an agent prompt. Pass the path. The user may edit `context.md` between cycles, and an inlined copy would silently ignore their edit.
+Never inline these sections into an agent prompt. Pass the path. The user may edit `context.md` or `scope.md` between cycles, and an inlined copy would silently ignore their edit.
 
 ### 6. Write the Session File
 
@@ -245,6 +267,7 @@ Write `{TDD_DIR}/session.md` before the first cycle — **always, regardless of 
 skill_dir: {SKILL_DIR}
 test_command: {TEST_SCOPED_CMD}
 feedback_mode: unset
+commit_per_task: {yes | no}
 consecutive_needs_fix: 0
 fix_rounds_this_cycle: 0
 fix_rounds_total: 0
@@ -285,6 +308,17 @@ files: {production files this item may touch}
 safety_net: {test classes — the [REGRESSION] tests plus every existing test class that exercises these files}
 ```
 
+### 7. Stubs
+
+RED does not write production files, so create every production type and method the tests will call before the first RED dispatch. With tidy items, do this after Tidy First, so the stubs land in the restructured code.
+
+- Use the signatures the requirements give, or derive them from the task scenarios.
+- Bodies throw "not implemented yet" (`throw new UnsupportedOperationException("Not implemented yet")` in Java) — never a silent `null` or default, which would let a test pass without the behavior.
+- Run `TEST_COMPILE_CMD` and confirm it passes.
+- Add each stub's signature to `context.md` "Signatures RED may call".
+
+A stub RED finds missing mid-session comes back as `MISSING_FACT` — see Handling `BLOCKED`.
+
 ## Tidy First (only when there are tidy items)
 
 Structure first, behavior second, in separate commits. Run every tidy item, in order, before the first cycle: RED writing new tests against a structure being moved would collide with it.
@@ -307,6 +341,7 @@ Follow its Tidy First Mode exactly.
 
 Read these before you start:
 - {TDD_DIR}/context.md — environment, project context, domain invariants, workspace rules
+- {TDD_DIR}/scope.md — in-scope files, pitfalls, guide paths
 - {TIDY_DIR}/tidy.md — the one tidy item to apply
 
 Scope fence: change only the files named in tidy.md, plus test files that must follow a move or rename.
@@ -323,15 +358,15 @@ When every item is done, ask once ← **user checkpoint (Tidy First only)**:
 
 > "구조 정비(Tidy First)가 끝났습니다: {항목 요약}. 기존 테스트는 정비 전후 모두 통과합니다. 기능 작업과 섞이지 않도록 지금 `refactor` 커밋을 따로 해 두는 게 좋습니다. 제가 커밋할까요, 직접 하실까요, 커밋 없이 진행할까요?"
 
-Commit only on "제가 커밋" — stage just the files the tidy items changed, message `refactor: {summary}`. Then start the first cycle. On resume, if every `T` row is `DONE` and no task has started, ask this question before cycle 1.
+Commit only on "제가 커밋" — stage just the files the tidy items changed, message `refactor: {summary}`. Once the question is answered, create the stubs (Setup 7) and start the first cycle. On resume, if every `T` row is `DONE` and no task has started, ask this question before cycle 1.
 
 ## TDD Cycle Execution
 
 > **BLOCKING REQUIREMENT — TDD ORDER**: Do not write production implementation before a failing test has been written and verified.
 >
-> **BLOCKING REQUIREMENT — ORCHESTRATOR ONLY**: You are the orchestrator. After user confirmation, you MUST dispatch a Codex sub-agent for every RED / GREEN / REFACTOR step. Do NOT patch source or test files yourself. If you find yourself about to edit a file directly — stop and dispatch a sub-agent instead.
+> **BLOCKING REQUIREMENT — ORCHESTRATOR ONLY**: You are the orchestrator. After user confirmation, you MUST dispatch a Codex sub-agent for every RED / GREEN / REFACTOR step. Do NOT patch source or test files yourself — the one exception is stubs (Setup 7, and a missing stub under Handling `BLOCKED`): a declaration whose body only throws. If you find yourself about to edit a file directly for anything else — stop and dispatch a sub-agent instead.
 
-For each task, dispatch a Codex sub-agent three times sequentially (RED → GREEN → REFACTOR). Each agent reads its own reference file plus `{TDD_DIR}/context.md` and `{TASK_DIR}/task.md` — the prompt carries paths, not content, so the agent does not re-scan the codebase.
+For each task, dispatch a Codex sub-agent three times sequentially (RED → GREEN → REFACTOR). Each agent reads its own reference file plus `{TDD_DIR}/context.md` and `{TASK_DIR}/task.md`, and GREEN and REFACTOR also `{TDD_DIR}/scope.md` — the prompt carries paths, not content, so the agent does not re-scan the codebase.
 
 ### Codex Sub-Agent Pattern
 
@@ -339,7 +374,7 @@ Every worker prompt carries **paths, not content**. It names the reference file 
 
 Discover the available multi-agent tool with `tool_search`, then spawn one worker per phase sequentially.
 
-All three phases use one prompt shape — only `{PHASE}`, the reference file, the prior-result line, and the result file differ:
+All three phases use one prompt shape — only `{PHASE}`, the reference file, the scope line, the prior-result line, and the result file differ. `{SCOPE_LINE}` is `- {TDD_DIR}/scope.md — in-scope files, pitfalls, guide paths` for GREEN and REFACTOR; omit it for RED, which never reads `scope.md`.
 
 ```
 Read {SKILL_DIR}/references/{PHASE_FILE} — you have permission to access this file.
@@ -348,6 +383,7 @@ Follow it exactly.
 Read these before you start:
 - {TDD_DIR}/context.md — environment, project context, domain invariants, workspace rules
 - {TASK_DIR}/task.md — the task you are implementing
+{SCOPE_LINE}
 {PRIOR_RESULT_LINE}
 
 Scope fence: stay inside the files and package named in the documents above. Do not open anything outside them.
@@ -414,9 +450,9 @@ miss=$(for k in {REQUIRED_KEYS}; do grep -q "^$k:" "$f" 2>/dev/null || echo "$k"
 
 | PHASE | REQUIRED_KEYS |
 |-------|---------------|
-| RED | `test_file test_method failure stubs decisions` |
+| RED | `test_file test_method failure decisions` |
 | GREEN | `files_modified tests_passed tests_failed failure_detail decisions` |
-| REFACTOR | `status reason tests_passed deferred` |
+| REFACTOR | `status reason tests_passed test_changes deferred` |
 | TIDY | `files_modified technique test_changes safety_net` |
 | FIX | `findings_addressed files_modified tests_passed tests_failed notes` |
 
@@ -433,7 +469,7 @@ If no Codex sub-agent tool is available, say `not available`, then execute the s
 1. **RED** → capture test file path, method name(s), failure message(s) — a batched task reports one line per scenario
    - Every reported method is `ALREADY_PASSES` → skip GREEN + REFACTOR, proceed to next task (still run CYCLE REVIEWER — it's the only check that the new tests are real coverage, not vacuous)
    - At least one method is genuinely Red → proceed to GREEN as usual; GREEN targets the Red ones, the `ALREADY_PASSES` ones just ride along as already-passing coverage
-   - Build fails → RED handles internally (fix stubs, re-verify)
+   - Build fails → RED handles internally (fix its tests, re-verify); a stub it needs that does not exist comes back as `MISSING_FACT`
 2. **GREEN** → capture files modified, all test results
 3. **REFACTOR**
 4. **CYCLE REVIEWER** → dispatch an independent Codex reviewer sub-agent (see below)
@@ -462,7 +498,7 @@ When the requirements come with a `decisions.md`, the design choices a cycle mak
 First build the cycle diff. Redirect it straight to a file — the diff must never pass through your context.
 
 ```bash
-paths=$(grep -hE '^(test_file|stubs|files_modified):' {TASK_DIR}/*-result.md \
+paths=$(grep -hE '^(test_file|files_modified):' {TASK_DIR}/*-result.md \
   | sed 's/^[a-z_]*: *//' | tr ',' '\n' | sed 's/^ *//; s/ *$//' \
   | grep -v -e '^none$' -e '^$' | sort -u)
 git diff -- $paths > {TASK_DIR}/diff.md
@@ -472,11 +508,11 @@ done
 wc -l < {TASK_DIR}/diff.md
 ```
 
-The `for` loop appends the files that are new this cycle — RED's test class and stubs are untracked, and plain `git diff` reports nothing for them, so without it the reviewer would be handed a diff with the test missing. `git diff --no-index` exits non-zero whenever it finds differences; here that is the normal outcome, not a command failure to react to.
+The `for` loop appends the files that are new this cycle — RED's test class and the stubs GREEN filled in are untracked, and plain `git diff` reports nothing for them, so without it the reviewer would be handed a diff with the test missing. `git diff --no-index` exits non-zero whenever it finds differences; here that is the normal outcome, not a command failure to react to.
 
 Only the line count comes back to you; use it to confirm the diff is non-empty. A count of zero means nothing changed at all — outside an `ALREADY_PASSES` cycle that is a defect worth stopping for, not a reviewable state, so stop and ask rather than dispatching the reviewer.
 
-**Known limitation:** agents never commit, so a file already touched by an earlier cycle shows that cycle's changes here too. The reviewer is told to focus on the methods named in `red-result.md`, which bounds the noise. Committing per cycle would remove it, but that would change the "agents never commit" rule and is out of scope.
+**Known limitation:** with `commit_per_task: no`, a file already touched by an earlier cycle shows that cycle's changes here too. The reviewer is told to focus on the methods named in `red-result.md`, which bounds the noise. With `commit_per_task: yes`, each cycle's diff holds only that cycle.
 
 After REFACTOR completes, dispatch an independent reviewer sub-agent, **passing it GREEN's (or the fix agent's) reported test result** so it has no reason to re-run what was just run and reported.
 
@@ -502,9 +538,17 @@ Return ONLY the TDD_STATUS envelope.
 ```
 
 **Handle reviewer verdict** (read it from the envelope's `verdict` and `findings`, not from `review.md`):
-- `APPROVED` → update `session.md`, reset `fix_rounds_this_cycle` to 0, set `consecutive_needs_fix` to 0, proceed to next task
+- `APPROVED` → update `session.md`, reset `fix_rounds_this_cycle` to 0, set `consecutive_needs_fix` to 0, commit the cycle (Per-Task Commit), proceed to next task
 - `NEEDS_FIX` with Critical or Important > 0 → dispatch a Codex fix sub-agent (see Fix Sub-Agent Dispatch), then re-run the cycle reviewer. Increment both `fix_rounds_this_cycle` and `fix_rounds_total` in `session.md` before each round.
 - `NEEDS_FIX` with only Minor findings → log and continue; Minor never triggers a fix round
+
+### Per-Task Commit
+
+Only when `commit_per_task: yes`. Agents never commit; you do, once per cycle, after its review — so the commit holds the test, the implementation, the refactor, and any fix round together.
+
+- Stage only this cycle's paths — the same `paths` list the cycle diff was built from — never `git add -A`.
+- Message: `feat: {the task's domain rule sentence}`. When no production file changed (every method `ALREADY_PASSES`), use `test: {sentence}`.
+- A cycle that ends on an exhausted fix budget the user chose to leave as-is is still committed; the unresolved findings stay in its `review.md`.
 
 ### Fix Round Budget
 
@@ -559,7 +603,8 @@ Follow it exactly.
 
 Read these before you start:
 - {TDD_DIR}/context.md — environment, project context, workspace rules
-- {REVIEW_FILE} — the review report; fix ONLY its Critical and Important findings. If it holds a failing test run instead of a review, fix only the failure it records.
+- {TDD_DIR}/scope.md — in-scope files, pitfalls, guide paths
+- {REVIEW_FILE} — the findings to fix: a cycle review report → only its Critical and Important findings; `fixes.md` → every finding it lists. If it holds a failing test run instead, fix only the failure it records.
 
 Scope fence: stay inside the files and package named in the documents above. Do not open anything outside them.
 If you need something those documents do not give you, do NOT go looking for it — return BLOCKED with `blocked_reason: MISSING_FACT` and name the single fact you need. The orchestrator resolves it in seconds and re-dispatches you with it; searching for it yourself is the slowest path available to you.
@@ -573,7 +618,7 @@ Return ONLY the TDD_STATUS envelope.
 | Dispatched by | `{REVIEW_FILE}` | `{FIX_RESULT_FILE}` |
 |---------------|-----------------|---------------------|
 | Cycle reviewer `NEEDS_FIX` | `{TASK_DIR}/review.md` | `{TASK_DIR}/fix-result.md` |
-| Final reviewer `NEEDS_FIX` | `{TDD_DIR}/final-review.md` | `{TDD_DIR}/final-fix-result.md` |
+| Final review findings the user approved | `{TDD_DIR}/fixes.md` | `{TDD_DIR}/final-fix-result.md` |
 | Final Review test run failed | `{TDD_DIR}/test-failure.md` | `{TDD_DIR}/final-fix-result.md` |
 
 `TASK_DIR` is undefined during Final Review, so never aim a final-review fix at a task directory: `{TASK_DIR}/fix-result.md` is a cycle-reviewer input and a diff-path source, and overwriting some task's copy of it would corrupt both. The fix agent reads the findings itself — you never relay them.
@@ -592,6 +637,7 @@ Every retry in this skill is bounded. When a budget runs out the answer is alway
 | Reviewer returns `NEEDS_FIX` | See Fix Round Budget | 2 rounds, then ask |
 | 3 cycles in a row need fixes | See Circuit Breaker | stop and revisit Setup |
 | Final Review test run fails | See Final Review | 2 rounds, then ask |
+| Final review findings | See Final Review | the user chooses; one fix round |
 | Tidy baseline red, or no safety net | See Tidy First | none — ask before the item runs |
 
 Two failure modes are deliberately absent from this table: a build failure inside RED, and a test that REFACTOR breaks. You budget neither — each agent resolves its own, per its reference file, and you learn of it only if the agent gives up and returns `BLOCKED`.
@@ -604,8 +650,8 @@ A blocked agent is reporting one of two different problems, and they need opposi
 
 Resolve it yourself and hand it back. You have the whole workspace and your tool calls return in seconds; the agent has one package and would have to reason its way to the same answer. Measured on a real session: a schema this orchestrator can dump in seconds cost a sub-agent thirty minutes to reconstruct — and it reconstructed it wrong.
 
-1. Get the fact — query the database, read the file, check whether the bean actually exists.
-2. Append it to `{TDD_DIR}/context.md`, under the section it belongs to. Every later dispatch inherits it, so the same gap is never paid twice.
+1. Get the fact — query the database, read the file, check whether the bean actually exists. A signature RED needs that does not exist yet is a missing stub: create it as in Setup 7.
+2. Append it to `{TDD_DIR}/context.md`, under the section it belongs to — a new stub's signature under "Signatures RED may call". Every later dispatch inherits it, so the same gap is never paid twice.
 3. Re-dispatch the same call with the **same, un-trimmed** context. Nothing was too big; something was missing.
 
 **A missing fact that is a conflict with an active decision** — the agent names a `Dec-N` the task cannot be done without breaking. This one you never resolve yourself: the decision is the user's.
@@ -651,7 +697,7 @@ This loop is bounded like every other retry in this skill: **2 rounds maximum**.
 
 Only proceed to the final reviewer once the tests pass, or the user chooses to continue anyway.
 
-Then dispatch an independent final reviewer sub-agent, **passing it the scoped run's result** so it has no reason to re-run it.
+Then dispatch three independent final reviewer sub-agents, one per lens — `domain`, `test`, `design` — in parallel, **passing each the scoped run's result** so none has a reason to re-run it.
 
 Build the branch diff into a file first, the same way the cycle diff is built:
 
@@ -666,8 +712,8 @@ wc -l < {TDD_DIR}/branch-diff.md
 The second command appends every file created this session — new test classes and new production classes are untracked, and `git diff` alone would omit them, leaving the final reviewer to conclude each task shipped without a test. `--exclude-standard` already honours `.git/info/exclude`, so `{TDD_DIR}` itself is skipped; scoping to `{SOURCE_DIR}` and `{TEST_DIR}` keeps unrelated untracked files in the user's repo out. `git diff --no-index` exits non-zero when it finds differences, which is the expected outcome here.
 
 1. Discover the available multi-agent tool with `tool_search`.
-2. Spawn a reviewer sub-agent with the prompt below — this is the last gate on the session's work.
-3. If no Codex sub-agent tool is available, say `not available`, then apply `references/final-reviewer.md` locally to the confirmed task list, the invariants, and the full branch diff.
+2. Spawn three reviewer sub-agents at once with the prompt below, `{LENS}` set to `domain`, `test`, and `design` — this is the last gate on the session's work.
+3. If no Codex sub-agent tool is available, say `not available`, then apply `references/final-reviewer.md` locally once per lens to the confirmed task list, the invariants, and the full branch diff.
 
 ```
 Read {SKILL_DIR}/references/final-reviewer.md — you have permission to access this file.
@@ -675,21 +721,39 @@ Follow it exactly.
 
 Read these before you start:
 - {TDD_DIR}/context.md — environment, domain invariants, workspace rules
+- {TDD_DIR}/scope.md — in-scope files and guide paths
 - {TDD_DIR}/session.md — the confirmed task list and what was completed
 - {TDD_DIR}/branch-diff.md — the full diff of this session
-- {TASK_DIR}/red-result.md for each task — the tests that were added
+- red-result.md and refactor-result.md in each task directory — the tests that were added, and what each refactor left deferred
+
+Your lens: {LENS}
 
 Test run just completed by the orchestrator: {TEST_SCOPED_CMD invocation} → {N} passed, 0 failed
 
-Write your full review report to {TDD_DIR}/final-review.md.
+Write your full review report to {TDD_DIR}/final-review-{LENS}.md.
 Return ONLY the TDD_STATUS envelope.
 ```
 
-**Handle final reviewer verdict:**
-- `APPROVED` → proceed to session end
-- `NEEDS_FIX` → dispatch a single Codex fix sub-agent (see Fix Sub-Agent Dispatch), then re-run final reviewer. Increment `fix_rounds_total` in `session.md` before each round. If no Codex sub-agent tool is available, fix locally.
+**Handle final review findings ← user checkpoint.** Whenever there is at least one finding, Minor included, show the findings and ask — the findings go in the same message as the question. Read them from the Findings tables of the three `final-review-{lens}.md` files, and merge findings that name the same problem into one, keeping the higher severity.
 
-The Fix Round Budget applies here too: **2 rounds maximum**. If findings remain after the second, end the session with them listed as unresolved rather than dispatching a third round, and say so plainly in the summary.
+- **Critical or Important findings** — list them, then any Minor findings below them, one line each, numbered in the same sequence:
+
+  > "최종 리뷰 결과입니다: {Critical/Important 목록} / Minor: {번호. 한 줄 요약}. 어떤 항목을 반영할까요? (전부 / 번호 선택 / 반영 안 함)"
+
+- **Only Minor findings** — ask briefly, one line per finding:
+
+  > "최종 리뷰에서 Minor {N}건이 나왔습니다: {번호. 한 줄 요약}. 반영할까요? (전부 / 번호 선택 / 반영 안 함)"
+
+- **No findings** — skip the question and go to Session End.
+
+Show a `[new behavior]` finding as "요구사항에 없는 동작 추가: {요약}" and never recommend it. If the user approves it, add its invariant to `context.md` before the fix agent runs.
+
+For the approved items:
+- Write `{TDD_DIR}/fixes.md` with only those findings, as the reports state them, and dispatch one Codex fix sub-agent with it (see Fix Sub-Agent Dispatch). Increment `fix_rounds_total` in `session.md`. If no Codex sub-agent tool is available, fix locally.
+- Re-run the scoped tests once, as at the start of Final Review. A failure goes through the test-failure fix path above, within its 2 rounds.
+- If `commit_per_task: yes`, commit the fixes, staging only the fix result's `files_modified`: `fix: {summary}`, or `test: {summary}` when no production file changed.
+
+Nothing approved → go to Session End; the findings are listed there as not applied.
 
 ## Session End
 
@@ -701,10 +765,10 @@ Cycles: {N} completed ({M} skipped GREEN — ALREADY_PASSES)
 Tests:  {N} passed, 0 failed
 Files:  {list of changed files}
 Fixes:  {fix_rounds_total from session.md}
-Review: APPROVED | APPROVED WITH UNRESOLVED FINDINGS
+Review: {applied}/{proposed} findings applied
 Artifacts: _workspace/tdd-subagent/ (session.md, per-task results, reviews)
 ```
 
 Leave `_workspace/tdd-subagent/` in place. It is the session's debugging record and the input to a later resume; it is excluded from git tracking, so it costs the user nothing to keep.
 
-If the verdict is `APPROVED WITH UNRESOLVED FINDINGS`, list them underneath. Never print `APPROVED` for a session that ended on an exhausted budget.
+List the findings that were not applied underneath, and any cycle that ended on an exhausted fix budget with its unresolved findings.
